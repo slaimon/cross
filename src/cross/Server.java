@@ -8,8 +8,8 @@ import java.rmi.server.*;
 public class Server {
     public void run (int port, String serviceName){
         try {
-            CrossService service = new CrossService();
-            CrossInterface stub = (CrossInterface) UnicastRemoteObject.exportObject(service, 0);
+            CrossRegistrationService service = new CrossRegistrationService();
+            CrossRegistrationInterface stub = (CrossRegistrationInterface) UnicastRemoteObject.exportObject(service, 0);
 
             Registry r = LocateRegistry.createRegistry(port);
             r.rebind(serviceName, stub);
