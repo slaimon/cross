@@ -1,4 +1,4 @@
-import cross.Client;
+import cross.client.Client;
 
 public class ClientMain {
     public static int port = 12120;
@@ -6,9 +6,10 @@ public class ClientMain {
 
     private static void printWarning() {
         System.out.printf("""
-                        CLIENT: Parametri errati, chiamare il programma come ClientMain [port] [serviceName]
-                        Impostati parametri di default
-                        """);
+        Warning: unrecognized parameters. The correct usage is:
+            ClientMain [port:int] [serviceName:string]
+        Using default parameter values.
+        """);
     }
 
     public static void main (String[] args) {
