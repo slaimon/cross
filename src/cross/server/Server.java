@@ -1,9 +1,12 @@
-package cross;
+package cross.server;
 
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.*;
+
+import cross.CrossRegistrationInterface;
+import cross.CrossRegistrationService;
 
 public class Server {
     public void run (int port, String serviceName){
