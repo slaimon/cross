@@ -6,7 +6,7 @@ import java.rmi.RemoteException;
 /**
  * Interfaccia del servizio di registrazione a Cross.
  * */
-public interface CrossRegistrationInterface extends Remote {
+public interface RegistrationInterface extends Remote {
 
     /**
      * Registrazione a CROSS. Lo username dell’utente deve essere univoco.

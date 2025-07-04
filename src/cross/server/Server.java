@@ -5,14 +5,14 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.*;
 
-import cross.CrossRegistrationInterface;
-import cross.CrossRegistrationService;
+import cross.RegistrationInterface;
+import cross.RegistrationService;
 
 public class Server {
     public void run (int port, String serviceName){
         try {
-            CrossRegistrationService service = new CrossRegistrationService();
-            CrossRegistrationInterface stub = (CrossRegistrationInterface) UnicastRemoteObject.exportObject(service, 0);
+            RegistrationService service = new RegistrationService();
+            RegistrationInterface stub = (RegistrationInterface) UnicastRemoteObject.exportObject(service, 0);
 
             Registry r = LocateRegistry.createRegistry(port);
             r.rebind(serviceName, stub);

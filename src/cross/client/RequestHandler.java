@@ -4,12 +4,12 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
-import cross.CrossRegistrationInterface;
+import cross.RegistrationInterface;
 import cross.InvalidUsernameException;
 
 public class RequestHandler {
     private Registry registry;
-    private CrossRegistrationInterface registrationServer;
+    private RegistrationInterface registrationServer;
 
     public void register(String username, String password)
         throws  InvalidUsernameException,
@@ -21,7 +21,7 @@ public class RequestHandler {
     public RequestHandler(int port, String serviceName) {
         try {
             registry = LocateRegistry.getRegistry(port);
-            registrationServer = (CrossRegistrationInterface) registry.lookup(serviceName);
+            registrationServer = (RegistrationInterface) registry.lookup(serviceName);
         } catch (Exception e){
             System.err.printf("Error: %s\n", e.getMessage());
             System.exit(1);

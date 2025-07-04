@@ -6,11 +6,11 @@ import java.util.Set;
 import java.util.Collections;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class CrossRegistrationService implements CrossRegistrationInterface {
+public class RegistrationService implements RegistrationInterface {
     Map<String, String> userPasswords;
     Set<String> onlineUsers;
 
-    public CrossRegistrationService() {
+    public RegistrationService() {
         this.userPasswords = new ConcurrentHashMap<>();
         this.onlineUsers = Collections.newSetFromMap(new ConcurrentHashMap<>());
     }
