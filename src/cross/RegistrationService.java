@@ -2,17 +2,12 @@ package cross;
 
 import java.rmi.RemoteException;
 import java.util.Map;
-import java.util.Set;
-import java.util.Collections;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class RegistrationService implements RegistrationInterface {
-    Map<String, String> userPasswords;
-    Set<String> onlineUsers;
+    Map<String, User> users;
 
-    public RegistrationService() {
-        this.userPasswords = new ConcurrentHashMap<>();
-        this.onlineUsers = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    public RegistrationService(Map<String, User> users) {
+        this.users = users;
     }
 
     @Override
@@ -20,7 +15,7 @@ public class RegistrationService implements RegistrationInterface {
         throws  RemoteException,
                 InvalidUsernameException
     {
-        String result = this.userPasswords.putIfAbsent(username, password);
+        User result = this.users.putIfAbsent(username, new User(username, password));
         if(result != null) {
             throw new InvalidUsernameException("extant username");
         }
