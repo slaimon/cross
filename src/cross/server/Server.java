@@ -13,16 +13,23 @@ import cross.RegistrationInterface;
 import cross.RegistrationService;
 
 public class Server {
+    String serviceName;
+    int registryPort;
+    int requestPort;
     Map<String, User> users;
 
-    public Server() {
+    public Server(int requestPort, String serviceName, int registryPort) {
         this.users = new ConcurrentHashMap<>();
+        this.requestPort = requestPort;
+        this.serviceName = serviceName;
+        this.registryPort = registryPort;
     }
 
-    public void run (int port, String serviceName){
+    public void startRegistrationService(String serviceName, int port) {
         try {
             RegistrationService service = new RegistrationService(this.users);
-            RegistrationInterface stub = (RegistrationInterface) UnicastRemoteObject.exportObject(service, 0);
+            RegistrationInterface stub =
+                (RegistrationInterface) UnicastRemoteObject.exportObject(service, 0);
 
             Registry r = LocateRegistry.createRegistry(port);
             r.rebind(serviceName, stub);
@@ -30,6 +37,11 @@ public class Server {
             System.out.printf("Server ready (%s:%d) \n", serviceName, port);
         } catch (RemoteException e) {
             System.err.printf("Registration service error: %s\n", e.getMessage());
+            System.exit(1);
         }
+    }
+
+    public void run() {
+        startRegistrationService(this.serviceName, this.registryPort);
     }
 }
