@@ -7,9 +7,19 @@ import cross.InvalidUsernameException;
 
 public class Client {
 
+    private String serviceName;
+    private int registryPort;
+    private int requestPort;
+
     private String currentUsername = null;
     private RequestHandler requestHandler = null;
     private boolean shouldQuit = false;
+
+    public Client(int requestPort, String serviceName, int registryPort) {
+        this.requestPort = requestPort;
+        this.serviceName = serviceName;
+        this.registryPort = registryPort;
+    }
 
     private static void printGreeting() {
         System.out.print("""
@@ -93,8 +103,8 @@ public class Client {
         }
     }
 
-    public void run(int port, String serviceName) {
-        requestHandler = new RequestHandler(port, serviceName);
+    public void run() {
+        requestHandler = new RequestHandler(this.requestPort, this.serviceName, this.registryPort);
 
         printGreeting();
         try (Scanner in = new Scanner(System.in))
