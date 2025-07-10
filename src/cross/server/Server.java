@@ -18,8 +18,8 @@ public class Server {
             r.rebind(serviceName, stub);
 
             System.out.printf("Server ready (%s:%d) \n", serviceName, port);
-        } catch ( RemoteException e ){
-            System.err.printf("Service error: %s\n", e.getMessage());
+        } catch (RemoteException e) {
+            System.err.printf("Registration service error: %s\n", e.getMessage());
         }
     }
 }

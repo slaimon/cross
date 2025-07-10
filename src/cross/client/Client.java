@@ -14,10 +14,10 @@ public class Client {
     private static void printGreeting() {
         System.out.print("""
 
-        -----------------------------------------------
+        ---------------------------------------------
                       Welcome to CROSS!
         Type \"help\" for a list of available commands.
-        -----------------------------------------------
+        ---------------------------------------------
 
         """);
     }
