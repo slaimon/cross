@@ -82,6 +82,7 @@ public class RequestHandler {
     {
         if (!this.isLoggedIn) {
             connectToServer(serverName, serverPort);
+            isLoggedIn = true;
         }
         sendRequest(new LoginRequest(username, password), out);
     }
