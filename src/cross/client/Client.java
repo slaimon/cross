@@ -1,6 +1,5 @@
 package cross.client;
 
-import java.rmi.RemoteException;
 import java.util.Scanner;
 
 import cross.InvalidUsernameException;
@@ -9,14 +8,16 @@ public class Client {
 
     private String serviceName;
     private int registryPort;
-    private int requestPort;
+    private String serverName;
+    private int serverPort;
 
     private String currentUsername = null;
     private RequestHandler requestHandler = null;
     private boolean shouldQuit = false;
 
-    public Client(int requestPort, String serviceName, int registryPort) {
-        this.requestPort = requestPort;
+    public Client(String serverName, int serverPort, String serviceName, int registryPort) {
+        this.serverName = serverName;
+        this.serverPort = serverPort;
         this.serviceName = serviceName;
         this.registryPort = registryPort;
     }
@@ -81,7 +82,7 @@ public class Client {
 
                 try {
                     this.requestHandler.register(tokens[1], tokens[2]);
-                } catch (InvalidUsernameException | RemoteException e) {
+                } catch (InvalidUsernameException e) {
                     System.err.printf("Error: %s\n", e.getMessage());
                     return;
                 }
@@ -104,7 +105,7 @@ public class Client {
     }
 
     public void run() {
-        requestHandler = new RequestHandler(this.requestPort, this.serviceName, this.registryPort);
+        requestHandler = new RequestHandler(this.serverName, this.serverPort, this.serviceName, this.registryPort);
 
         printGreeting();
         try (Scanner in = new Scanner(System.in))
