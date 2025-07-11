@@ -1,8 +1,7 @@
 package cross.client;
 
 import java.util.Scanner;
-
-import cross.exceptions.InvalidUsernameException;
+import cross.exceptions.CommunicationException;
 
 public class Client {
 
@@ -72,7 +71,17 @@ public class Client {
         String op = tokens[0];
         switch(op) {
             case "login" -> {
-                //login(tokens);
+                checkArguments(tokens, 2);
+
+                try {
+                    this.requestHandler.login(tokens[1], tokens[2]);
+                } catch (CommunicationException e) {
+                    System.err.printf("Error: %s\n", e.getMessage());
+                    return;
+                }
+
+                System.out.println("Successfully logged in!");
+                this.isLoggedIn = true;
             }
             case "updateCredentials" -> {
                 //updateCredentials(tokens);
