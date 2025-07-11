@@ -2,7 +2,7 @@ package cross.client;
 
 import java.util.Scanner;
 
-import cross.InvalidUsernameException;
+import cross.exceptions.InvalidUsernameException;
 
 public class Client {
 

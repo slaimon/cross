@@ -3,6 +3,8 @@ package cross;
 import java.rmi.RemoteException;
 import java.util.Map;
 
+import cross.exceptions.InvalidUsernameException;
+
 public class RegistrationService implements RegistrationInterface {
     Map<String, User> users;
 

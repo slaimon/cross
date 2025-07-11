@@ -12,7 +12,7 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
 import cross.RegistrationInterface;
-import cross.InvalidUsernameException;
+import cross.exceptions.InvalidUsernameException;
 import cross.requests.*;
 
 import com.google.gson.Gson;

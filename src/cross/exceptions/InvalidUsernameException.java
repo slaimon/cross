@@ -1,6 +1,6 @@
-package cross;
+package cross.exceptions;
 
-public class InvalidUsernameException extends Exception{
+public class InvalidUsernameException extends Exception {
         
     public InvalidUsernameException(){
         super();

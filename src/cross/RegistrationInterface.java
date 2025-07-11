@@ -3,6 +3,8 @@ package cross;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 
+import cross.exceptions.InvalidUsernameException;
+
 /**
  * Interfaccia del servizio di registrazione a Cross.
  * */
