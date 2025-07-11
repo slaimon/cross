@@ -1,6 +1,7 @@
 package cross.requests;
 
 public class LogoutRequest extends Request {
+    static class LogoutParams {} 
     private LogoutParams values;
 
     public LogoutRequest() {
