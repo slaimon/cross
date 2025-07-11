@@ -53,6 +53,19 @@ public class Client {
         }
     }
 
+    private void logout() {
+        if (!this.isLoggedIn) {
+            System.err.printf("Error: you are not logged in");
+            return;
+        }
+        try {
+            this.requestHandler.logout();
+            this.isLoggedIn = false;
+        } catch (Exception e) {
+            System.err.printf("Error: %s\n");
+        }
+    }
+
     private void quit() {
         if(this.currentUsername != null) {
             //this.logout();
@@ -99,7 +112,7 @@ public class Client {
                 System.out.println("Succesfully registered - you can now log in");
             }
             case "logout" -> {
-                //logout();
+                logout();
             }
             case "exit", "quit" -> {
                 quit();
