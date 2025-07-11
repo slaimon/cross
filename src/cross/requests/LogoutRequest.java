@@ -5,6 +5,10 @@ public class LogoutRequest extends Request {
 
     public LogoutRequest() {
         this.operation = RequestType.logout;
-        this.values = null;
+        this.values = new LogoutParams();
+    }
+
+    public LogoutParams getParams() {
+        return values;
     }
 }
