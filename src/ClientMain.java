@@ -1,12 +1,14 @@
 import cross.client.Client;
 
 public class ClientMain {
-    public static int requestPort = 0;
-    public static int registryPort = 12120;
+    public static String serverName = "localhost";
+    public static int serverPort = 666;
+
     public static String serviceName = "RMICross";
+    public static int registryPort = 12120;
 
     public static void main (String[] args) {
-        Client client = new Client(requestPort, serviceName, registryPort);
+        Client client = new Client(serverName, serverPort, serviceName, registryPort);
         client.run();
     }
 }
