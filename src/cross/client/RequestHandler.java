@@ -13,7 +13,7 @@ import java.rmi.registry.Registry;
 
 import cross.RegistrationInterface;
 import cross.exceptions.CommunicationException;
-import cross.exceptions.InvalidUsernameException;
+import cross.exceptions.AuthenticationException;
 import cross.requests.*;
 
 import com.google.gson.Gson;
@@ -71,7 +71,7 @@ public class RequestHandler {
     }
 
     public void register(String username, String password)
-        throws  InvalidUsernameException,
+        throws  AuthenticationException,
                 CommunicationException
     {
         try {

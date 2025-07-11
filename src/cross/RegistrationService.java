@@ -3,7 +3,7 @@ package cross;
 import java.rmi.RemoteException;
 import java.util.Map;
 
-import cross.exceptions.InvalidUsernameException;
+import cross.exceptions.AuthenticationException;
 
 public class RegistrationService implements RegistrationInterface {
     Map<String, User> users;
@@ -15,11 +15,11 @@ public class RegistrationService implements RegistrationInterface {
     @Override
     public boolean register(String username, String password) 
         throws  RemoteException,
-                InvalidUsernameException
+                AuthenticationException
     {
         User result = this.users.putIfAbsent(username, new User(username, password));
         if(result != null) {
-            throw new InvalidUsernameException("extant username");
+            throw new AuthenticationException("extant username");
         }
 
         return true;
