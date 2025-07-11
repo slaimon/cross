@@ -9,10 +9,10 @@ public class LoginRequest extends Request{
     }
     
     public String getUsername() {
-    	return this.values.username;
+    	return values.username;
     }
     
-    public String getPassword() {
-    	return this.values.password;
+    public boolean testPassword(String password) {
+        return values.password.equals(password);
     }
 }
