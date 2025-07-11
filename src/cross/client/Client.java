@@ -136,17 +136,19 @@ public class Client {
         }
 
         printGreeting();
-        try (Scanner in = new Scanner(System.in))
-        {
-            in.useDelimiter("\n");
-            while(!this.shouldQuit) {
-                System.out.print("> ");
-                try {
-                    executeCommand(in.next());
-                } catch (IllegalArgumentException e) {
-                    System.out.printf("Error: %s\n", e.getMessage());
-                }
+
+        Scanner inputScanner = new Scanner(System.in);
+        inputScanner.useDelimiter("\n");
+        
+        while(!this.shouldQuit) {
+            System.out.print("> ");
+            try {
+                executeCommand(inputScanner.next());
+            } catch (IllegalArgumentException e) {
+                System.out.printf("Error: %s\n", e.getMessage());
             }
         }
+        
+        inputScanner.close();
     }
 }
