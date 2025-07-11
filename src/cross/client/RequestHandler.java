@@ -86,6 +86,17 @@ public class RequestHandler {
         sendRequest(new LoginRequest(username, password), out);
     }
 
+    public void logout()
+        throws  IOException,
+                CommunicationException
+    {
+        if (this.isLoggedIn) {
+            sendRequest(new LogoutRequest(), out);
+            closeConnection();
+        }
+        else throw new IllegalStateException("Trying to log out while already logged out");
+    }
+
     public RequestHandler(String serverName, int serverPort, String registrationServiceName, int registryPort)
         throws CommunicationException
     {
