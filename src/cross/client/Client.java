@@ -104,7 +104,7 @@ public class Client {
 
                 try {
                     this.requestHandler.register(tokens[1], tokens[2]);
-                } catch (InvalidUsernameException e) {
+                } catch (Exception e) {
                     System.err.printf("Error: %s\n", e.getMessage());
                     return;
                 }
@@ -127,7 +127,13 @@ public class Client {
     }
 
     public void run() {
-        requestHandler = new RequestHandler(this.serverName, this.serverPort, this.serviceName, this.registryPort);
+        try {
+            requestHandler =
+                new RequestHandler(this.serverName, this.serverPort, this.serviceName, this.registryPort);
+        } catch (CommunicationException e) {
+            System.err.printf("Error: %s\n", e.getMessage());
+            System.exit(1);
+        }
 
         printGreeting();
         try (Scanner in = new Scanner(System.in))
