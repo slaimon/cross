@@ -12,6 +12,7 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
 import cross.RegistrationInterface;
+import cross.exceptions.CommunicationException;
 import cross.exceptions.InvalidUsernameException;
 import cross.requests.*;
 
@@ -35,26 +36,29 @@ public class RequestHandler {
         }
     }
 
-    private void connectToRegistrationService(String serviceName, int registryPort) {
+    private void connectToRegistrationService(String serviceName, int registryPort)
+        throws CommunicationException
+    {
         try {
             registry = LocateRegistry.getRegistry(registryPort);
             registrationServer = (RegistrationInterface) registry.lookup(serviceName);
         } catch (Exception e){
-            System.err.printf("Failed to connect to registration service: %s\n", e.getMessage());
-            System.exit(1);
+            throw new CommunicationException("Failed to connect to registration service", e);
         }
     }
 
     private void connectToServer(String serverName, int serverPort) 
-        throws IOException
+        throws CommunicationException
     {
-        this.socket = new Socket(InetAddress.getByName(serverName), serverPort);
-        this.out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(),"UTF-8")),true);
+        try {
+            this.socket = new Socket(InetAddress.getByName(serverName), serverPort);
+            this.out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(),"UTF-8")),true);
+        } catch (IOException e) {
+            throw new CommunicationException("Failed to connect to server", e);
+        }
     }
 
-    private void sendRequest(Request request, PrintWriter out)
-        throws IOException
-    {
+    private void sendRequest(Request request, PrintWriter out) {
         checkIfConnected();
         String jsonRequest = gson.toJson(request);
         out.println(jsonRequest);
@@ -62,30 +66,35 @@ public class RequestHandler {
 
 
     public void register(String username, String password)
-        throws  InvalidUsernameException
+        throws  InvalidUsernameException,
+                CommunicationException
     {
         try {
             this.registrationServer.register(username, password);
         } catch (RemoteException e) {
-            System.err.printf("Failed to reach the registration service: %s\n", e.getMessage());
+            throw new CommunicationException("Failed to reach the registration service", e);
         }
     }
 
     public void login(String username, String password)
-        throws IOException
+        throws CommunicationException
     {
         connectToServer(serverName, serverPort);
         sendRequest(new LoginRequest(username, password), out);
     }
 
-    public RequestHandler(String serverName, int serverPort, String registrationServiceName, int registryPort) {
+    public RequestHandler(String serverName, int serverPort, String registrationServiceName, int registryPort)
+        throws CommunicationException
+    {
         this.serverName = serverName;
         this.serverPort = serverPort;
         this.gson = new Gson();
         connectToRegistrationService(registrationServiceName, registryPort);
     }
 
-    public void closeConnection() {
+    public void closeConnection()
+        throws IOException
+    {
         try {
             if (out != null) {
                 out.close();
