@@ -27,11 +27,12 @@ public class RequestHandler {
 
     private Socket socket = null;
     private PrintWriter out = null;
+    private boolean isLoggedIn = false;
 
     private Gson gson;
 
     private void checkIfConnected() {
-        if (socket == null || out == null) {
+        if (!isLoggedIn) {
             throw new IllegalStateException("Connection is not established.");
         }
     }
@@ -79,7 +80,9 @@ public class RequestHandler {
     public void login(String username, String password)
         throws CommunicationException
     {
-        connectToServer(serverName, serverPort);
+        if (!this.isLoggedIn) {
+            connectToServer(serverName, serverPort);
+        }
         sendRequest(new LoginRequest(username, password), out);
     }
 
