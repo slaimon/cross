@@ -13,14 +13,17 @@ import cross.RegistrationInterface;
 import cross.RegistrationService;
 
 public class Server {
-    String serviceName;
-    int registryPort;
-    int requestPort;
-    Map<String, User> users;
+    private String serverName;
+    private int serverPort;
+    private String serviceName;
+    private int registryPort;
 
-    public Server(int requestPort, String serviceName, int registryPort) {
+    private Map<String, User> users;
+
+    public Server(String serverName, int serverPort, String serviceName, int registryPort) {
         this.users = new ConcurrentHashMap<>();
-        this.requestPort = requestPort;
+        this.serverName = serverName;
+        this.serverPort = serverPort;
         this.serviceName = serviceName;
         this.registryPort = registryPort;
     }
