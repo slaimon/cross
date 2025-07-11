@@ -10,8 +10,8 @@ public class Client {
     private String serverName;
     private int serverPort;
 
-    private String currentUsername = null;
     private RequestHandler requestHandler = null;
+    private boolean isLoggedIn = false;
     private boolean shouldQuit = false;
 
     public Client(String serverName, int serverPort, String serviceName, int registryPort) {
@@ -67,8 +67,8 @@ public class Client {
     }
 
     private void quit() {
-        if(this.currentUsername != null) {
-            //this.logout();
+        if(this.isLoggedIn) {
+            this.logout();
         }
         this.shouldQuit = true;
     }
