@@ -11,7 +11,6 @@ public class Client {
     private int serverPort;
 
     private RequestHandler requestHandler = null;
-    private boolean isLoggedIn = false;
     private boolean shouldQuit = false;
 
     public Client(String serverName, int serverPort, String serviceName, int registryPort) {
@@ -54,20 +53,19 @@ public class Client {
     }
 
     private void logout() {
-        if (!this.isLoggedIn) {
-            System.err.printf("Error: you are not logged in");
+        if (!this.requestHandler.isLoggedIn()) {
+            System.err.printf("Error: you are not logged in\n");
             return;
         }
         try {
             this.requestHandler.logout();
-            this.isLoggedIn = false;
         } catch (Exception e) {
             System.err.printf("Error: %s\n");
         }
     }
 
     private void quit() {
-        if(this.isLoggedIn) {
+        if(this.requestHandler.isLoggedIn()) {
             this.logout();
         }
         this.shouldQuit = true;
@@ -94,7 +92,6 @@ public class Client {
                 }
 
                 System.out.println("Successfully logged in!");
-                this.isLoggedIn = true;
             }
             case "updateCredentials" -> {
                 //updateCredentials(tokens);

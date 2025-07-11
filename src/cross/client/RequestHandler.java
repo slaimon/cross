@@ -66,6 +66,10 @@ public class RequestHandler {
     }
 
 
+    public boolean isLoggedIn() {
+        return isLoggedIn;
+    }
+
     public void register(String username, String password)
         throws  InvalidUsernameException,
                 CommunicationException
@@ -94,6 +98,7 @@ public class RequestHandler {
         if (this.isLoggedIn) {
             sendRequest(new LogoutRequest(), out);
             closeConnection();
+            this.isLoggedIn = false;
         }
         else throw new IllegalStateException("Trying to log out while already logged out");
     }
