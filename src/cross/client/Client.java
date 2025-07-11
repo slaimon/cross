@@ -94,7 +94,16 @@ public class Client {
                 System.out.println("Successfully logged in!");
             }
             case "updateCredentials" -> {
-                //updateCredentials(tokens);
+                checkArguments(tokens, 3);
+
+                try {
+                    this.requestHandler.updateCredentials(tokens[1], tokens[2], tokens[3]);
+                } catch (Exception e) {
+                    System.err.printf("Error: %s\n", e.getMessage());
+                    return;
+                }
+
+                System.out.println("Your password has been changed");
             }
             case "register" -> {
                 checkArguments(tokens, 2);

@@ -81,6 +81,16 @@ public class RequestHandler {
         }
     }
 
+    public void updateCredentials(String username, String old_password, String new_password)
+        throws  AuthenticationException,
+                CommunicationException
+    {
+        if (!isLoggedIn)
+            throw new AuthenticationException("you are not logged in");
+        
+        sendRequest(new UpdateCredentialsRequest(username, old_password, new_password), out);
+    }
+
     public void login(String username, String password)
         throws CommunicationException
     {
