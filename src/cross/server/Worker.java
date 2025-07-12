@@ -5,10 +5,10 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.Socket;
 
-public class ClientHandler implements Runnable {
+public class Worker implements Runnable {
     private Socket client;
     
-    public ClientHandler(Socket client) {
+    public Worker(Socket client) {
         this.client = client;
     }
 

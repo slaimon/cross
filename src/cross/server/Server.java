@@ -36,7 +36,7 @@ public class Server {
             while(true) {
                 Socket client = server.accept();
                 client.setSoTimeout(sessionTimeout);
-                clientHandlerPool.submit(new ClientHandler(client));
+                clientHandlerPool.submit(new Worker(client));
             }
         } catch (IOException e) {
             System.out.printf("Error while closing server socket: %s\n", e.getMessage());
