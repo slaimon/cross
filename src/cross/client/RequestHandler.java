@@ -106,7 +106,7 @@ public class RequestHandler extends MessageHandler {
     }
 
     /**
-     * Richiedi la modifica della password.
+     * Richiedi la modifica della password. è necessario NON essere loggati.
      * 
      * @param username
      * @param old_password password corrente.
@@ -118,10 +118,10 @@ public class RequestHandler extends MessageHandler {
         throws  AuthenticationException,
                 CommunicationException
     {
-        if (!isLoggedIn)
-            throw new AuthenticationException("you are not logged in");
-        
-        this.send(new UpdateCredentialsRequest(username, old_password, new_password));
+        connect(this.name, this.port);
+        send(new UpdateCredentialsRequest(username, old_password, new_password));
+        // receive reply...
+        disconnect();
     }
 
     /**
