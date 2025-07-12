@@ -1,6 +1,8 @@
 package cross.requests;
 
-public class Request {
+import cross.Message;
+
+public class Request implements Message {
 	RequestType operation;
 	
 	public RequestType getRequestType() {
