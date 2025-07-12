@@ -1,7 +1,5 @@
 package cross.client;
 
-import java.io.IOException;
-
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
@@ -148,12 +146,10 @@ public class RequestHandler extends MessageHandler {
     public void logout()
         throws CommunicationException
     {
-        if (isLoggedIn) try {
+        if (isLoggedIn) {
             send(new LogoutRequest());
             disconnect();
             isLoggedIn = false;
-        } catch (IOException e) {
-            throw new CommunicationException("Error while closing Socket", e);
         }
         else throw new IllegalStateException("Trying to log out while already logged out");
     }

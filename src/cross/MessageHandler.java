@@ -104,7 +104,7 @@ public abstract class MessageHandler {
      * @throws IOException se avviene un errore durante la chiusura del Socket.
      */
     protected void disconnect()
-        throws IOException
+        throws CommunicationException
     {
         try {
             if (out != null)
@@ -112,7 +112,7 @@ public abstract class MessageHandler {
             if (socket != null)
                 socket.close();
         } catch (IOException e) {
-            System.err.printf("Error closing connection: %s\n", e.getMessage());
+            throw new CommunicationException("Error closing Socket", e);
         }
     }
 
