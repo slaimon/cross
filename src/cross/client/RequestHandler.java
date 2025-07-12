@@ -13,17 +13,33 @@ import cross.exceptions.CommunicationException;
 import cross.exceptions.AuthenticationException;
 import cross.requests.*;
 
+/**
+ * MessageHandler lato client.
+ * 
+ * Offre dei metodi per inviare comandi al server e interpretare le risposte.
+ */
 public class RequestHandler extends MessageHandler {
     private Registry registry;
     private RegistrationInterface registrationServer;
     private boolean isLoggedIn = false;
 
+    /**
+     * Lancia una IllegalStateException se l'utente non è collegato.
+     * Ad uso di debug, non deve essere usato per validare l'autenticazione dell'utente a cose normali.
+     */
     private void assertLoggedIn() {
         if (!isLoggedIn) {
             throw new IllegalStateException("Connection is not established.");
         }
     }
 
+    /**
+     * Collega lo Handler al servizio di registrazione utenti di CROSS.
+     * 
+     * @param serviceName nome del servizio remoto.
+     * @param registryPort numero di porta su cui è accessibile il registro oggetti remoti.
+     * @throws CommunicationException se non è possibile contattare il servizio.
+     */
     private void connectToRegistrationService(String serviceName, int registryPort)
         throws CommunicationException
     {
@@ -35,6 +51,11 @@ public class RequestHandler extends MessageHandler {
         }
     }
 
+    /**
+     * Invia una richiesta attraverso la connessione aperta precedentemente.
+     * 
+     * @param request richiesta da inviare.
+     */
     @Override
     protected void send(Message request) {
         assertLoggedIn();
@@ -42,7 +63,15 @@ public class RequestHandler extends MessageHandler {
         this.out.println(jsonRequest);
     }
 
-
+    /**
+     * Crea un nuovo RequestHandler lato client.
+     * 
+     * @param name nome del server.
+     * @param port welcome port del server.
+     * @param registrationServiceName nome del servizio remoto di registrazione utenti.
+     * @param registryPort numero di porta su cui è accessibile il registro oggetti remoti.
+     * @throws CommunicationException
+     */
     public RequestHandler(String name, int port, String registrationServiceName, int registryPort)
         throws CommunicationException
     {
@@ -50,10 +79,21 @@ public class RequestHandler extends MessageHandler {
         connectToRegistrationService(registrationServiceName, registryPort);
     }
 
+    /**
+     * Restituisce true sse l'utente è loggato.
+     */
     public boolean isLoggedIn() {
         return isLoggedIn;
     }
 
+    /**
+     * Registra un nuovo utente a CROSS.
+     * 
+     * @param username
+     * @param password
+     * @throws AuthenticationException se il nome utente richiesto non è disponibile.
+     * @throws CommunicationException se c'è stato un errore di comunicazione con il server.
+     */
     public void register(String username, String password)
         throws  AuthenticationException,
                 CommunicationException
@@ -65,6 +105,15 @@ public class RequestHandler extends MessageHandler {
         }
     }
 
+    /**
+     * Richiedi la modifica della password.
+     * 
+     * @param username
+     * @param old_password password corrente.
+     * @param new_password nuova password.
+     * @throws AuthenticationException se le credenziali fornite non sono valide.
+     * @throws CommunicationException se c'è stato un errore di comunicazione con il server.
+     */
     public void updateCredentials(String username, String old_password, String new_password)
         throws  AuthenticationException,
                 CommunicationException
@@ -75,6 +124,12 @@ public class RequestHandler extends MessageHandler {
         this.send(new UpdateCredentialsRequest(username, old_password, new_password));
     }
 
+    /**
+     * Richiedi la connessione al server con le credenziali fornite.
+     * @param username
+     * @param password
+     * @throws CommunicationException se c'è stato un errore di comunicazione con il server.
+     */
     public void login(String username, String password)
         throws CommunicationException
     {
@@ -85,14 +140,20 @@ public class RequestHandler extends MessageHandler {
         send(new LoginRequest(username, password));
     }
 
+    /**
+     * Richiedi la chiusura della sessione.
+     * 
+     * @throws CommunicationException se c'è stato un errore di comunicazione con il server.
+     */
     public void logout()
-        throws  IOException,
-                CommunicationException
+        throws CommunicationException
     {
-        if (isLoggedIn) {
+        if (isLoggedIn) try {
             send(new LogoutRequest());
             disconnect();
             isLoggedIn = false;
+        } catch (IOException e) {
+            throw new CommunicationException("Error while closing Socket", e);
         }
         else throw new IllegalStateException("Trying to log out while already logged out");
     }
