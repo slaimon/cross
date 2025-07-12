@@ -6,12 +6,12 @@ public class CommunicationException extends Exception {
         super();
     }
 
-    public CommunicationException(String message) {
-        super(message);
+    public CommunicationException(String s) {
+        super(s);
     }
 
-    public CommunicationException(String message, Throwable cause) {
-        super(message, cause);
+    public CommunicationException(String s, Throwable cause) {
+        super(s, cause);
     }
 
 }
