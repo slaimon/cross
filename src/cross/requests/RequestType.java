@@ -1,6 +1,6 @@
 package cross.requests;
 
-public enum RequestType{
+public enum RequestType {
 	register,
 	updateCredentials,
 	login,
