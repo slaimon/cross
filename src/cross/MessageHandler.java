@@ -120,7 +120,6 @@ public abstract class MessageHandler {
      * Invia un messaggio attraverso la connessione aperta precedentemente.
      * 
      * @param message messaggio da inviare.
-     * @throws IllegalStateException se la connessione non è aperta.
      */
     protected abstract void send(Message message);
 }
