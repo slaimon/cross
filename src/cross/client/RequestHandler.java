@@ -123,7 +123,9 @@ public class RequestHandler extends MessageHandler {
     }
 
     /**
-     * Richiedi la connessione al server con le credenziali fornite.
+     * Richiedi il login al server con le credenziali fornite.
+     * Crea una connessione persistente.
+     * 
      * @param username
      * @param password
      * @throws CommunicationException se c'è stato un errore di comunicazione con il server.
@@ -132,14 +134,14 @@ public class RequestHandler extends MessageHandler {
         throws CommunicationException
     {
         if (!isLoggedIn) {
-            connect(name, port);
+            connect(this.name, this.port);
             isLoggedIn = true;
         }
         send(new LoginRequest(username, password));
     }
 
     /**
-     * Richiedi la chiusura della sessione.
+     * Richiedi la chiusura della sessione. è necessario avere effettuato il login.
      * 
      * @throws CommunicationException se c'è stato un errore di comunicazione con il server.
      */
