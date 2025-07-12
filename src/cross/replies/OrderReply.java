@@ -3,7 +3,7 @@ package cross.replies;
 import cross.exceptions.OrderException;
 
 public class OrderReply implements Reply {
-    protected int orderId = -1;
+    private int orderId = -1;
 
     public int getId()
         throws OrderException
