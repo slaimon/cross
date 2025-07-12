@@ -11,6 +11,8 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
+import cross.Message;
+import cross.MessageHandler;
 import cross.RegistrationInterface;
 import cross.exceptions.CommunicationException;
 import cross.exceptions.AuthenticationException;
@@ -18,18 +20,14 @@ import cross.requests.*;
 
 import com.google.gson.Gson;
 
-public class RequestHandler {
+public class RequestHandler extends MessageHandler {
     private Registry registry;
     private RegistrationInterface registrationServer;
 
     private String serverName;
     private int serverPort;
 
-    private Socket socket = null;
-    private PrintWriter out = null;
     private boolean isLoggedIn = false;
-
-    private Gson gson;
 
     private void checkIfConnected() {
         if (!isLoggedIn) {
@@ -59,10 +57,11 @@ public class RequestHandler {
         }
     }
 
-    private void sendRequest(Request request, PrintWriter out) {
+    @Override
+    protected void send(Message request) {
         checkIfConnected();
         String jsonRequest = gson.toJson(request);
-        out.println(jsonRequest);
+        this.out.println(jsonRequest);
     }
 
 
@@ -88,7 +87,7 @@ public class RequestHandler {
         if (!isLoggedIn)
             throw new AuthenticationException("you are not logged in");
         
-        sendRequest(new UpdateCredentialsRequest(username, old_password, new_password), out);
+        send(new UpdateCredentialsRequest(username, old_password, new_password));
     }
 
     public void login(String username, String password)
@@ -98,7 +97,7 @@ public class RequestHandler {
             connectToServer(serverName, serverPort);
             isLoggedIn = true;
         }
-        sendRequest(new LoginRequest(username, password), out);
+        send(new LoginRequest(username, password));
     }
 
     public void logout()
@@ -106,7 +105,7 @@ public class RequestHandler {
                 CommunicationException
     {
         if (this.isLoggedIn) {
-            sendRequest(new LogoutRequest(), out);
+            send(new LogoutRequest());
             closeConnection();
             this.isLoggedIn = false;
         }
