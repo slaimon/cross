@@ -4,15 +4,15 @@ import java.util.Map;
 
 public class UpdateCredentialsReply extends CommandReply {
     @Override
-    protected Map<String,Integer> getCodeMap() {
+    protected Map<Integer,String> getCodeMap() {
         return Map.of(
-        "OK", 100,
-        "invalid new password", 101,
-        "credentials mismatch or invalid username", 102,
-        "new password equal to old password", 103,
-        "user currently logged in", 104,
-        "generic error", 105
-    );
+        100, "OK",
+        101, "invalid new password",
+        102, "credentials mismatch or invalid username",
+        103, "new password equal to old password",
+        104, "user currently logged in",
+        105, "generic error"
+        );
     }
  
     UpdateCredentialsReply(int code) {

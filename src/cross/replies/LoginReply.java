@@ -4,13 +4,13 @@ import java.util.Map;
 
 public class LoginReply extends CommandReply {
     @Override
-    protected Map<String,Integer> getCodeMap() {
+    protected Map<Integer,String> getCodeMap() {
         return Map.of(
-        "OK", 100,
-        "invalid password", 101,
-        "username not available", 102,
-        "generic error", 103
-    );
+        100, "OK",
+        101, "invalid password",
+        102, "username not available",
+        103, "generic error"
+        );
     }
 
     public LoginReply(String message) {

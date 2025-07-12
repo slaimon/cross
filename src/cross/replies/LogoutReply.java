@@ -4,11 +4,11 @@ import java.util.Map;
 
 public class LogoutReply extends CommandReply {
     @Override
-    protected Map<String,Integer> getCodeMap() {
+    protected Map<Integer,String> getCodeMap() {
         return Map.of(
-        "OK", 100,
-        "user not logged in or generic error", 101
-    );
+        100, "OK",
+        101, "user not logged in or generic error"
+        );
     }
 
     public LogoutReply(String message) {

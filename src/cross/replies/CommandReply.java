@@ -7,21 +7,21 @@ public abstract class CommandReply implements Reply {
     protected int response;
     protected String errorMessage;
 
-    protected abstract Map<String,Integer> getCodeMap();
+    protected abstract Map<Integer,String> getCodeMap();
 
     protected String fromCode(int code) {
-        for (Entry<String,Integer> entry : getCodeMap().entrySet()) {
-            if (entry.getValue() == code)
-                return entry.getKey();
-        }
-        throw new IllegalArgumentException("The given code is not supported");
+        String message = getCodeMap().get(code);
+        if (message == null)
+            throw new IllegalArgumentException("The given code is not supported");
+        return message;
     }
 
     protected int fromMessage(String message) {
-        Integer code = getCodeMap().get(message);
-        if (code == null)
-            throw new IllegalArgumentException("The given message is not supported");
-        return code.intValue();
+        for (Entry<Integer,String> entry : getCodeMap().entrySet()) {
+            if (entry.getValue().equals(message))
+                return entry.getKey();
+        }
+        throw new IllegalArgumentException("The given message is not supported");
     }
 
     public CommandReply(int code) {
