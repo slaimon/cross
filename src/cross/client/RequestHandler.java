@@ -1,11 +1,6 @@
 package cross.client;
 
-import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.io.PrintWriter;
-import java.net.InetAddress;
-import java.net.Socket;
 
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
@@ -18,18 +13,12 @@ import cross.exceptions.CommunicationException;
 import cross.exceptions.AuthenticationException;
 import cross.requests.*;
 
-import com.google.gson.Gson;
-
 public class RequestHandler extends MessageHandler {
     private Registry registry;
     private RegistrationInterface registrationServer;
-
-    private String serverName;
-    private int serverPort;
-
     private boolean isLoggedIn = false;
 
-    private void checkIfConnected() {
+    private void assertLoggedIn() {
         if (!isLoggedIn) {
             throw new IllegalStateException("Connection is not established.");
         }
@@ -46,24 +35,20 @@ public class RequestHandler extends MessageHandler {
         }
     }
 
-    private void connectToServer(String serverName, int serverPort) 
-        throws CommunicationException
-    {
-        try {
-            this.socket = new Socket(InetAddress.getByName(serverName), serverPort);
-            this.out = new PrintWriter(new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(),"UTF-8")),true);
-        } catch (IOException e) {
-            throw new CommunicationException("Failed to connect to server", e);
-        }
-    }
-
     @Override
     protected void send(Message request) {
-        checkIfConnected();
+        assertLoggedIn();
         String jsonRequest = gson.toJson(request);
         this.out.println(jsonRequest);
     }
 
+
+    public RequestHandler(String name, int port, String registrationServiceName, int registryPort)
+        throws CommunicationException
+    {
+        super(name, port);
+        connectToRegistrationService(registrationServiceName, registryPort);
+    }
 
     public boolean isLoggedIn() {
         return isLoggedIn;
@@ -87,14 +72,14 @@ public class RequestHandler extends MessageHandler {
         if (!isLoggedIn)
             throw new AuthenticationException("you are not logged in");
         
-        send(new UpdateCredentialsRequest(username, old_password, new_password));
+        this.send(new UpdateCredentialsRequest(username, old_password, new_password));
     }
 
     public void login(String username, String password)
         throws CommunicationException
     {
-        if (!this.isLoggedIn) {
-            connectToServer(serverName, serverPort);
+        if (!isLoggedIn) {
+            connect(name, port);
             isLoggedIn = true;
         }
         send(new LoginRequest(username, password));
@@ -104,35 +89,11 @@ public class RequestHandler extends MessageHandler {
         throws  IOException,
                 CommunicationException
     {
-        if (this.isLoggedIn) {
+        if (isLoggedIn) {
             send(new LogoutRequest());
-            closeConnection();
-            this.isLoggedIn = false;
+            disconnect();
+            isLoggedIn = false;
         }
         else throw new IllegalStateException("Trying to log out while already logged out");
-    }
-
-    public RequestHandler(String serverName, int serverPort, String registrationServiceName, int registryPort)
-        throws CommunicationException
-    {
-        this.serverName = serverName;
-        this.serverPort = serverPort;
-        this.gson = new Gson();
-        connectToRegistrationService(registrationServiceName, registryPort);
-    }
-
-    public void closeConnection()
-        throws IOException
-    {
-        try {
-            if (out != null) {
-                out.close();
-            }
-            if (socket != null) {
-                socket.close();
-            }
-        } catch (IOException e) {
-            System.err.printf("Error closing connection: %s\n", e.getMessage());
-        }
     }
 }
