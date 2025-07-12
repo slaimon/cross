@@ -1,7 +1,7 @@
 package cross.requests;
 
 public class LoginRequest extends Request {
-    static class LoginParams {
+    class LoginParams {
         String username;
         String password;
 
