@@ -1,13 +1,17 @@
 package cross;
 
+import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.net.InetAddress;
 import java.net.Socket;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.stream.JsonReader;
 
 import cross.exceptions.CommunicationException;
 
@@ -19,6 +23,7 @@ import cross.exceptions.CommunicationException;
 public abstract class MessageHandler {
     protected Socket socket = null;
     protected PrintWriter out = null;
+    protected JsonReader in = null;
     protected Gson gson;
 
     protected String name = null;
@@ -41,6 +46,15 @@ public abstract class MessageHandler {
             true);
     }
 
+    private JsonReader createReader(Socket socket)
+        throws IOException
+    {
+        return new JsonReader
+            (new BufferedReader
+                (new InputStreamReader
+                    (socket.getInputStream())));
+    }
+
     /**
      * Crea un nuovo MessageHandler.
      */
@@ -49,8 +63,9 @@ public abstract class MessageHandler {
     }
 
     /**
-     * Crea un nuovo MessageHandler fornendogli un Socket su cui
-     * attendere nuovi messaggi. Adatto a uno Handler lato server.
+     * Crea un nuovo MessageHandler fornendogli un Socket già aperto su cui
+     * attendere nuovi messaggi e inviare le risposte.
+     * Adatto a uno Handler lato server.
      * 
      * @param socket il socket da ascoltare.
      * @throws CommunicationException se non riesce a leggere lo Stream del Socket.
@@ -62,6 +77,7 @@ public abstract class MessageHandler {
         this.socket = socket;
         try {
             this.out = createWriter(socket);
+            this.in = createReader(socket);
         } catch (IOException e) {
             throw new CommunicationException("Failed to read socket", e);
         }
@@ -122,4 +138,11 @@ public abstract class MessageHandler {
      * @param message messaggio da inviare.
      */
     protected abstract void send(Message message);
+
+    /**
+     * Riceve un oggetto JSON attraverso la connessione aperta precedentemente.
+     * 
+     * @return il messaggio ricevuto sotto forma di oggetto serializzato in JSON.
+     */
+    protected abstract JsonObject receive();
 }
