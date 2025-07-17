@@ -136,6 +136,7 @@ public class Messenger {
         try {
             this.socket = new Socket(InetAddress.getByName(this.name), this.port);
             this.out = createWriter(socket);
+            this.in = createReader(socket);
         } catch (IOException e) {
             throw new CommunicationException("Failed to connect", e);
         }
