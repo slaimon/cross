@@ -28,8 +28,15 @@ public class Messenger {
     /**
      * Restituisce true sse il socket è collegato a uno host.
      */
-    protected boolean isConnected() {
+    public boolean isConnected() {
         return socket.isConnected() && !socket.isClosed();
+    }
+
+    /**
+     * Restituisce true sse questo Messenger ha uno host predefinito a cui collegarsi.
+     */
+    public boolean hasTarget() {
+        return name != null && port != -1;
     }
 
     /**
@@ -48,7 +55,7 @@ public class Messenger {
      * @return dispositivo pronto per la scrittura sul Socket.
      * @throws IOException se non riesce a leggere lo Stream del Socket.
      */
-    private PrintWriter createWriter(Socket socket)
+    protected PrintWriter createWriter(Socket socket)
         throws IOException
     {
         return new PrintWriter
@@ -65,7 +72,7 @@ public class Messenger {
      * @return dispositivo pronto per la lettura del Socket.
      * @throws IOException se non riesce a leggere lo Stream del Socket.
      */
-    private BufferedReader createReader(Socket socket)
+    protected BufferedReader createReader(Socket socket)
         throws IOException
     {
         return new BufferedReader
@@ -101,22 +108,33 @@ public class Messenger {
      * @param port numero di porta su cui l'host è in ascolto.
      */
     public Messenger(String name, int port) {
+        this.setTarget(name, port);
+    }
+
+    /**
+     * Imposta il target di connessione del Messenger.
+     * 
+     * @param name nome dell'host a cui connettersi.
+     * @param port porta su cui lo host è in ascolto.
+     */
+    public void setTarget(String name, int port) {
         this.name = name;
         this.port = port;
     }
 
     /**
-     * Connette il Messenger all'host specificato.
+     * Connette il Messenger all'host predefinito, se esiste.
      * 
-     * @param name nome dell'host.
-     * @param port numero di porta su cui l'host è in ascolto.
      * @throws CommunicationException se la connessione non è riuscita.
      */
-    protected void connect(String name, int port) 
+    public void connect()
         throws CommunicationException
     {
+        if (!this.hasTarget()) {
+            throw new IllegalStateException("No target host defined for Messenger");
+        }
         try {
-            this.socket = new Socket(InetAddress.getByName(name), port);
+            this.socket = new Socket(InetAddress.getByName(this.name), this.port);
             this.out = createWriter(socket);
         } catch (IOException e) {
             throw new CommunicationException("Failed to connect", e);
@@ -128,7 +146,7 @@ public class Messenger {
      * 
      * @throws IOException se avviene un errore durante la chiusura del Socket.
      */
-    protected void disconnect()
+    public void disconnect()
         throws CommunicationException
     {
         try {
@@ -146,7 +164,7 @@ public class Messenger {
      * 
      * @param message messaggio da inviare.
      */
-    protected void send(String message) {
+    public void send(String message) {
         assertConnected();
         this.out.println(message);
     }
@@ -157,7 +175,7 @@ public class Messenger {
      * @return il messaggio ricevuto
      * @throws IOException in caso di errore I/O
      */
-    protected String receive()
+    public String receive()
         throws IOException
     {
         assertConnected();

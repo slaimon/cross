@@ -10,7 +10,7 @@ public class Client {
     private String serverName;
     private int serverPort;
 
-    private ClientMessenger requestHandler = null;
+    private CommandHandler commandHandler = null;
     private boolean shouldQuit = false;
 
     public Client(String serverName, int serverPort, String serviceName, int registryPort) {
@@ -53,19 +53,19 @@ public class Client {
     }
 
     private void logout() {
-        if (!this.requestHandler.isLoggedIn()) {
+        if (!this.commandHandler.isLoggedIn()) {
             System.err.printf("Error: you are not logged in\n");
             return;
         }
         try {
-            this.requestHandler.logout();
+            this.commandHandler.logout();
         } catch (Exception e) {
             System.err.printf("Error: %s\n");
         }
     }
 
     private void quit() {
-        if(this.requestHandler.isLoggedIn()) {
+        if(this.commandHandler.isLoggedIn()) {
             this.logout();
         }
         this.shouldQuit = true;
@@ -85,7 +85,7 @@ public class Client {
                 checkArguments(tokens, 2);
 
                 try {
-                    this.requestHandler.login(tokens[1], tokens[2]);
+                    this.commandHandler.login(tokens[1], tokens[2]);
                 } catch (CommunicationException e) {
                     System.err.printf("Error: %s\n", e.getMessage());
                     return;
@@ -97,7 +97,7 @@ public class Client {
                 checkArguments(tokens, 3);
 
                 try {
-                    this.requestHandler.updateCredentials(tokens[1], tokens[2], tokens[3]);
+                    this.commandHandler.updateCredentials(tokens[1], tokens[2], tokens[3]);
                 } catch (Exception e) {
                     System.err.printf("Error: %s\n", e.getMessage());
                     return;
@@ -109,7 +109,7 @@ public class Client {
                 checkArguments(tokens, 2);
 
                 try {
-                    this.requestHandler.register(tokens[1], tokens[2]);
+                    this.commandHandler.register(tokens[1], tokens[2]);
                 } catch (Exception e) {
                     System.err.printf("Error: %s\n", e.getMessage());
                     return;
@@ -133,13 +133,8 @@ public class Client {
     }
 
     public void run() {
-        try {
-            requestHandler =
-                new ClientMessenger(this.serverName, this.serverPort, this.serviceName, this.registryPort);
-        } catch (CommunicationException e) {
-            System.err.printf("Error: %s\n", e.getMessage());
-            System.exit(1);
-        }
+        commandHandler =
+            new CommandHandler(this.serverName, this.serverPort, this.serviceName, this.registryPort);
 
         printGreeting();
 
