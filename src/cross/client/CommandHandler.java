@@ -1,18 +1,40 @@
 package cross.client;
 
+import java.io.IOException;
 import java.rmi.RemoteException;
 
-import cross.exceptions.AuthenticationException;
-import cross.exceptions.CommunicationException;
-import cross.requests.LoginRequest;
-import cross.requests.LogoutRequest;
-import cross.requests.UpdateCredentialsRequest;
+import com.google.gson.Gson;
+
+import cross.exceptions.*;
+import cross.requests.*;
+import cross.replies.*;
 
 public class CommandHandler {
     private boolean isLoggedIn = false;
-    ClientMessenger messenger;
+    private Gson gson;
+    private ClientMessenger messenger;
+
+    private <T extends CommandReply> T deserializeCommandReply(String reply, Class<T> replyClass) {
+        System.out.printf("Received from server: %s\n", reply);
+        return gson.fromJson(reply, replyClass);
+    }
+
+    private <T extends CommandReply> void awaitCommandReply(Class<T> replyClass)
+        throws  CommunicationException,
+                AuthenticationException
+    {
+        try {
+            CommandReply reply = deserializeCommandReply(messenger.receive(), replyClass);
+            if(reply.getResponse() != CommandReply.OK) {
+                throw new AuthenticationException(reply.getErrorMessage());
+            }
+        } catch (IOException e) {
+            throw new CommunicationException("Failed to read the server's response");
+        }
+    }
 
     public CommandHandler(String name, int port, String registrationServiceName, int registryPort) {
+        gson = new Gson();
         try {
             messenger = new ClientMessenger(name, port, registrationServiceName, registryPort);
         } catch (CommunicationException e) {
@@ -60,10 +82,20 @@ public class CommandHandler {
         throws  AuthenticationException,
                 CommunicationException
     {
+        if (isLoggedIn) {
+            throw new AuthenticationException("Cannot update credentials while logged in");
+        }
+        
         messenger.connect();
         messenger.send(new UpdateCredentialsRequest(username, old_password, new_password));
-        // receive reply...
-        messenger.disconnect();
+
+        try {
+            awaitCommandReply(UpdateCredentialsReply.class);
+        } catch (AuthenticationException | CommunicationException e) {
+            throw e;
+        } finally {
+            messenger.disconnect();
+        }
     }
 
     /**
@@ -75,13 +107,24 @@ public class CommandHandler {
      * @throws CommunicationException se c'è stato un errore di comunicazione con il server.
      */
     public void login(String username, String password)
-        throws CommunicationException
+        throws  AuthenticationException,
+                CommunicationException
     {
-        if (!isLoggedIn) {
-            messenger.connect();
-            isLoggedIn = true;
+        if (isLoggedIn) {
+            throw new AuthenticationException("User is already logged in");
         }
+
+        messenger.connect();
         messenger.send(new LoginRequest(username, password));
+
+        try {
+            awaitCommandReply(LoginReply.class);
+        } catch (AuthenticationException | CommunicationException e) {
+            messenger.disconnect();
+            throw e;
+        }
+
+        isLoggedIn = true;
     }
 
     /**
@@ -90,13 +133,17 @@ public class CommandHandler {
      * @throws CommunicationException se c'è stato un errore di comunicazione con il server.
      */
     public void logout()
-        throws CommunicationException
+        throws  AuthenticationException,
+                CommunicationException
     {
-        if (isLoggedIn) {
-            messenger.send(new LogoutRequest());
-            messenger.disconnect();
-            isLoggedIn = false;
+        if (!isLoggedIn) {
+            throw new AuthenticationException("User is not logged in");
         }
-        else throw new IllegalStateException("Trying to log out while already logged out");
+
+        messenger.send(new LogoutRequest());
+        awaitCommandReply(LogoutReply.class);
+
+        messenger.disconnect();
+        isLoggedIn = false;
     }
 }

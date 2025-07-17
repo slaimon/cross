@@ -16,6 +16,7 @@ import java.util.Map.Entry;
 public abstract class CommandReply implements Reply {
     protected int response;
     protected String errorMessage;
+    public static int OK = 100;
 
     protected abstract Map<Integer,String> getCodeMap();
 

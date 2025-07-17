@@ -1,7 +1,6 @@
 package cross.client;
 
 import java.util.Scanner;
-import cross.exceptions.CommunicationException;
 
 public class Client {
 
@@ -86,7 +85,7 @@ public class Client {
 
                 try {
                     this.commandHandler.login(tokens[1], tokens[2]);
-                } catch (CommunicationException e) {
+                } catch (Exception e) {
                     System.err.printf("Error: %s\n", e.getMessage());
                     return;
                 }
