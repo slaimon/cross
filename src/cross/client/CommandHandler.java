@@ -19,6 +19,10 @@ public class CommandHandler {
         return gson.fromJson(reply, replyClass);
     }
 
+    private void sendRequest(Request request) {
+        messenger.send(gson.toJson(request));
+    }
+
     private <T extends CommandReply> void awaitCommandReply(Class<T> replyClass)
         throws  CommunicationException,
                 AuthenticationException
@@ -87,7 +91,7 @@ public class CommandHandler {
         }
         
         messenger.connect();
-        messenger.send(new UpdateCredentialsRequest(username, old_password, new_password));
+        sendRequest(new UpdateCredentialsRequest(username, old_password, new_password));
 
         try {
             awaitCommandReply(UpdateCredentialsReply.class);
@@ -115,7 +119,7 @@ public class CommandHandler {
         }
 
         messenger.connect();
-        messenger.send(new LoginRequest(username, password));
+        sendRequest(new LoginRequest(username, password));
 
         try {
             awaitCommandReply(LoginReply.class);
@@ -140,7 +144,7 @@ public class CommandHandler {
             throw new AuthenticationException("User is not logged in");
         }
 
-        messenger.send(new LogoutRequest());
+        sendRequest(new LogoutRequest());
         awaitCommandReply(LogoutReply.class);
 
         messenger.disconnect();
