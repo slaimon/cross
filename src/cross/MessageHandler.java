@@ -1,17 +1,14 @@
 package cross;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.BufferedReader;
 import java.io.OutputStreamWriter;
+import java.io.BufferedWriter;
 import java.io.PrintWriter;
+
+import java.io.IOException;
 import java.net.InetAddress;
 import java.net.Socket;
-
-import com.google.gson.Gson;
-import com.google.gson.JsonObject;
-import com.google.gson.stream.JsonReader;
 
 import cross.exceptions.CommunicationException;
 
@@ -23,11 +20,26 @@ import cross.exceptions.CommunicationException;
 public abstract class MessageHandler {
     protected Socket socket = null;
     protected PrintWriter out = null;
-    protected JsonReader in = null;
-    protected Gson gson;
+    protected BufferedReader in = null;
 
     protected String name = null;
     protected int port = -1;
+
+    /**
+     * Restituisce true sse il socket è collegato a uno host.
+     */
+    protected boolean isConnected() {
+        return socket.isConnected() && !socket.isClosed();
+    }
+
+    /**
+     * Lancia una IllegalStateException se lo Handler non è collegato.
+     */
+    protected void assertConnected() {
+        if (!isConnected()) {
+            throw new IllegalStateException("Connection is not established.");
+        }
+    }
 
     /**
      * Crea il dispositivo di scrittura.
@@ -46,20 +58,19 @@ public abstract class MessageHandler {
             true);
     }
 
-    private JsonReader createReader(Socket socket)
+    /**
+     * Crea il dispositivo di lettura.
+     * 
+     * @param socket Socket da leggere.
+     * @return dispositivo pronto per la lettura del Socket.
+     * @throws IOException se non riesce a leggere lo Stream del Socket.
+     */
+    private BufferedReader createReader(Socket socket)
         throws IOException
     {
-        return new JsonReader
-            (new BufferedReader
+        return new BufferedReader
                 (new InputStreamReader
-                    (socket.getInputStream())));
-    }
-
-    /**
-     * Crea un nuovo MessageHandler.
-     */
-    public MessageHandler() {
-        this.gson = new Gson();
+                    (socket.getInputStream()));
     }
 
     /**
@@ -73,7 +84,6 @@ public abstract class MessageHandler {
     public MessageHandler(Socket socket) 
         throws CommunicationException
     {
-        this();
         this.socket = socket;
         try {
             this.out = createWriter(socket);
@@ -91,7 +101,6 @@ public abstract class MessageHandler {
      * @param port numero di porta su cui l'host è in ascolto.
      */
     public MessageHandler(String name, int port) {
-        this();
         this.name = name;
         this.port = port;
     }
@@ -133,16 +142,25 @@ public abstract class MessageHandler {
     }
 
     /**
-     * Invia un messaggio attraverso la connessione aperta precedentemente.
+     * Invia una stringa attraverso la connessione aperta precedentemente.
      * 
      * @param message messaggio da inviare.
      */
-    protected abstract void send(Message message);
+    protected void send(String message) {
+        assertConnected();
+        this.out.println(message);
+    }
 
     /**
-     * Riceve un oggetto JSON attraverso la connessione aperta precedentemente.
+     * Riceve una stringa attraverso la connessione aperta precedentemente.
      * 
-     * @return il messaggio ricevuto sotto forma di oggetto serializzato in JSON.
+     * @return il messaggio ricevuto
+     * @throws IOException in caso di errore I/O
      */
-    protected abstract JsonObject receive();
+    protected String receive()
+        throws IOException
+    {
+        assertConnected();
+        return in.readLine();
+    }
 }

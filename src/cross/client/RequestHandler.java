@@ -4,6 +4,8 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
+import com.google.gson.Gson;
+
 import cross.Message;
 import cross.MessageHandler;
 import cross.RegistrationInterface;
@@ -17,19 +19,10 @@ import cross.requests.*;
  * Offre dei metodi per inviare comandi al server e interpretare le risposte.
  */
 public class RequestHandler extends MessageHandler {
+    private Gson gson;
     private Registry registry;
     private RegistrationInterface registrationServer;
     private boolean isLoggedIn = false;
-
-    /**
-     * Lancia una IllegalStateException se l'utente non è collegato.
-     * Ad uso di debug, non deve essere usato per validare l'autenticazione dell'utente a cose normali.
-     */
-    private void assertLoggedIn() {
-        if (!isLoggedIn) {
-            throw new IllegalStateException("Connection is not established.");
-        }
-    }
 
     /**
      * Collega lo Handler al servizio di registrazione utenti di CROSS.
@@ -54,11 +47,10 @@ public class RequestHandler extends MessageHandler {
      * 
      * @param request richiesta da inviare.
      */
-    @Override
     protected void send(Message request) {
-        assertLoggedIn();
-        String jsonRequest = gson.toJson(request);
-        this.out.println(jsonRequest);
+        assertConnected();
+        String JsonRequest = gson.toJson(request);
+        this.out.println(JsonRequest);
     }
 
     /**
