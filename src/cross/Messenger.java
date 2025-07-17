@@ -13,11 +13,11 @@ import java.net.Socket;
 import cross.exceptions.CommunicationException;
 
 /**
- * Classe astratta che rappresenta un gestore generico di messaggi,
- * in grado di inviare e ricevere messaggi, connettendosi a un server
+ * Rappresenta il gestore di una connessione.
+ * In grado di inviare e ricevere messaggi, connettendosi a un server
  * se necessario, oppure ponendosi in ascolto su un socket fornito. 
  */
-public abstract class MessageHandler {
+public class Messenger {
     protected Socket socket = null;
     protected PrintWriter out = null;
     protected BufferedReader in = null;
@@ -33,7 +33,7 @@ public abstract class MessageHandler {
     }
 
     /**
-     * Lancia una IllegalStateException se lo Handler non è collegato.
+     * Lancia una IllegalStateException se il Messenger non è collegato.
      */
     protected void assertConnected() {
         if (!isConnected()) {
@@ -74,14 +74,14 @@ public abstract class MessageHandler {
     }
 
     /**
-     * Crea un nuovo MessageHandler fornendogli un Socket già aperto su cui
+     * Crea un nuovo Messenger fornendogli un Socket già aperto su cui
      * attendere nuovi messaggi e inviare le risposte.
-     * Adatto a uno Handler lato server.
+     * Adatto a un Messenger lato server.
      * 
      * @param socket il socket da ascoltare.
      * @throws CommunicationException se non riesce a leggere lo Stream del Socket.
      */
-    public MessageHandler(Socket socket) 
+    public Messenger(Socket socket) 
         throws CommunicationException
     {
         this.socket = socket;
@@ -94,19 +94,19 @@ public abstract class MessageHandler {
     }
 
     /**
-     * Crea un nuovo MessageHandler fornendo nome e porta dell'interlocutore.
-     * Adatto a uno Handler lato client.
+     * Crea un nuovo Messenger fornendo nome e porta dell'interlocutore.
+     * Adatto a uno Messenger lato client.
      * 
      * @param name nome dell'host.
      * @param port numero di porta su cui l'host è in ascolto.
      */
-    public MessageHandler(String name, int port) {
+    public Messenger(String name, int port) {
         this.name = name;
         this.port = port;
     }
 
     /**
-     * Connette lo Handler all'host specificato.
+     * Connette il Messenger all'host specificato.
      * 
      * @param name nome dell'host.
      * @param port numero di porta su cui l'host è in ascolto.

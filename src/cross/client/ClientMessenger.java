@@ -7,25 +7,27 @@ import java.rmi.registry.Registry;
 import com.google.gson.Gson;
 
 import cross.Message;
-import cross.MessageHandler;
+import cross.Messenger;
 import cross.RegistrationInterface;
 import cross.exceptions.CommunicationException;
 import cross.exceptions.AuthenticationException;
 import cross.requests.*;
 
 /**
- * MessageHandler lato client.
+ * Messanger di CROSS, lato client.
  * 
- * Offre dei metodi per inviare comandi al server e interpretare le risposte.
+ * In aggiunta alle funzionalità di un normale Messenger, questa sottoclasse
+ * si occupa anche di stabilire la connessione al servizio di registrazione a
+ * CROSS e di serializzare i Message in formato JSON.
  */
-public class RequestHandler extends MessageHandler {
+public class ClientMessenger extends Messenger {
     private Gson gson;
     private Registry registry;
     private RegistrationInterface registrationServer;
     private boolean isLoggedIn = false;
 
     /**
-     * Collega lo Handler al servizio di registrazione utenti di CROSS.
+     * Collega il Messenger al servizio di registrazione utenti di CROSS.
      * 
      * @param serviceName nome del servizio remoto.
      * @param registryPort numero di porta su cui è accessibile il registro oggetti remoti.
@@ -54,7 +56,7 @@ public class RequestHandler extends MessageHandler {
     }
 
     /**
-     * Crea un nuovo RequestHandler lato client.
+     * Crea un nuovo ClientMessenger.
      * 
      * @param name nome del server.
      * @param port welcome port del server.
@@ -62,7 +64,7 @@ public class RequestHandler extends MessageHandler {
      * @param registryPort numero di porta su cui è accessibile il registro oggetti remoti.
      * @throws CommunicationException
      */
-    public RequestHandler(String name, int port, String registrationServiceName, int registryPort)
+    public ClientMessenger(String name, int port, String registrationServiceName, int registryPort)
         throws CommunicationException
     {
         super(name, port);

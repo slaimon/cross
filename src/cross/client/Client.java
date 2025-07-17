@@ -10,7 +10,7 @@ public class Client {
     private String serverName;
     private int serverPort;
 
-    private RequestHandler requestHandler = null;
+    private ClientMessenger requestHandler = null;
     private boolean shouldQuit = false;
 
     public Client(String serverName, int serverPort, String serviceName, int registryPort) {
@@ -135,7 +135,7 @@ public class Client {
     public void run() {
         try {
             requestHandler =
-                new RequestHandler(this.serverName, this.serverPort, this.serviceName, this.registryPort);
+                new ClientMessenger(this.serverName, this.serverPort, this.serviceName, this.registryPort);
         } catch (CommunicationException e) {
             System.err.printf("Error: %s\n", e.getMessage());
             System.exit(1);
