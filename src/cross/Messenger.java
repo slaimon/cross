@@ -182,6 +182,10 @@ public class Messenger {
         throws IOException
     {
         assertConnected();
-        return in.readLine();
+        String message = in.readLine();
+        if (message == null) {
+            throw new IOException("Connection closed by the server");
+        }
+        return message;
     }
 }
