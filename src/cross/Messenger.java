@@ -123,7 +123,7 @@ public class Messenger {
     }
 
     /**
-     * Connette il Messenger all'host predefinito, se esiste.
+     * Connette il Messenger all'host target, se esiste.
      * 
      * @throws CommunicationException se la connessione non è riuscita.
      */
@@ -184,7 +184,7 @@ public class Messenger {
         assertConnected();
         String message = in.readLine();
         if (message == null) {
-            throw new IOException("Connection closed by the server");
+            throw new IOException("Connection closed from the other end");
         }
         return message;
     }
