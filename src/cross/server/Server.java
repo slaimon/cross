@@ -16,6 +16,7 @@ import java.rmi.registry.Registry;
 import java.rmi.server.*;
 
 import cross.User;
+import cross.exceptions.CommunicationException;
 import cross.RegistrationInterface;
 import cross.RegistrationService;
 
@@ -36,7 +37,11 @@ public class Server {
             while(true) {
                 Socket client = server.accept();
                 client.setSoTimeout(sessionTimeout);
-                clientHandlerPool.submit(new Worker(client));
+                try {
+                    clientHandlerPool.submit(new Worker(client));
+                } catch (CommunicationException e) {
+                    System.out.print("Error reading client socket");
+                }
             }
         } catch (IOException e) {
             System.out.printf("Error while closing server socket: %s\n", e.getMessage());
