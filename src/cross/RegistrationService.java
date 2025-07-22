@@ -1,15 +1,15 @@
 package cross;
 
 import java.rmi.RemoteException;
-import java.util.Map;
 
 import cross.exceptions.AuthenticationException;
+import cross.server.ServerState;
 
 public class RegistrationService implements RegistrationInterface {
-    Map<String, User> users;
+    ServerState database;
 
-    public RegistrationService(Map<String, User> users) {
-        this.users = users;
+    public RegistrationService(ServerState database) {
+        this.database = database;
     }
 
     @Override
@@ -17,11 +17,7 @@ public class RegistrationService implements RegistrationInterface {
         throws  RemoteException,
                 AuthenticationException
     {
-        User result = this.users.putIfAbsent(username, new User(username, password));
-        if(result != null) {
-            throw new AuthenticationException("extant username");
-        }
-
+        database.createUser(username, password);
         return true;
     }
 }

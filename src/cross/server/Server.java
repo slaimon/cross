@@ -1,7 +1,5 @@
 package cross.server;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -15,7 +13,6 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.*;
 
-import cross.User;
 import cross.exceptions.CommunicationException;
 import cross.RegistrationInterface;
 import cross.RegistrationService;
@@ -29,7 +26,7 @@ public class Server {
     private String serviceName;
     private int registryPort;
 
-    private Map<String, User> users;
+    private ServerState database;
     private ExecutorService clientHandlerPool;
 	
     private void listenForNewClients() {
@@ -38,7 +35,7 @@ public class Server {
                 Socket client = server.accept();
                 client.setSoTimeout(sessionTimeout);
                 try {
-                    clientHandlerPool.submit(new Worker(client));
+                    clientHandlerPool.submit(new Worker(client, database));
                 } catch (CommunicationException e) {
                     System.out.print("Error reading client socket");
                 }
@@ -49,7 +46,7 @@ public class Server {
     }
 
     public Server(int serverPort, String serviceName, int registryPort) {
-        this.users = new ConcurrentHashMap<>();
+        this.database = new ServerState();
         this.serverPort = serverPort;
         this.serviceName = serviceName;
         this.registryPort = registryPort;
@@ -62,7 +59,7 @@ public class Server {
 
     public void startRegistrationService(String name, int port) {
         try {
-            RegistrationService service = new RegistrationService(this.users);
+            RegistrationService service = new RegistrationService(this.database);
             RegistrationInterface stub =
                 (RegistrationInterface) UnicastRemoteObject.exportObject(service, 0);
 
