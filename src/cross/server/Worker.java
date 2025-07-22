@@ -15,12 +15,12 @@ public class Worker implements Runnable {
     
     // TODO ServerState dovrebbe includere OrderBook, database utenti e password, etc...
     // tutto ciò che il worker deve poter leggere e/o modificare. 
-    public Worker(Socket client /* , ServerState state*/) 
+    public Worker(Socket client, ServerState database) 
         throws CommunicationException
     {
         this.client = client;
         this.messenger = new Messenger(client);
-        this.handler = new RequestHandler(/* state */);
+        this.handler = new RequestHandler(database);
     }
 
     @Override
