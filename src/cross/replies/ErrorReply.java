@@ -1,13 +1,13 @@
 package cross.replies;
 
 public class ErrorReply implements Reply {
-    private String message;
+    private String errorMessage;
 
     public ErrorReply(String message) {
-        this.message = message;
+        this.errorMessage = message;
     }
 
-    public String getMessage() {
-        return message;
+    public String getErrorMessage() {
+        return errorMessage;
     }
 }
