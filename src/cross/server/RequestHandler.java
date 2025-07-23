@@ -5,9 +5,17 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
+import cross.Message;
+import cross.User;
+import cross.replies.CommandReply;
+import cross.replies.ErrorReply;
 import cross.replies.LoginReply;
 import cross.replies.Reply;
+import cross.requests.Request;
 
 public class RequestHandler {
     private static Gson gson = new Gson();
@@ -51,6 +59,26 @@ public class RequestHandler {
     private <T extends Message> String serialize(T message) {
         return gson.toJson(message);
     }
+
+    /**
+     * Controlla che la richiesta sia ben formata.
+     * 
+     * @param request richiesta arrivata dal client.
+     * @return una ErrorReply con la spiegazione dell'errore, o `null` se non ci sono errori.
+     */
+    private ErrorReply validateRequest(String request) {
+        JsonElement element = JsonParser.parseString(request);
+        JsonObject object = element.getAsJsonObject();
+        String operation = object.get("operation").getAsString();
+
+        if (operation == null)
+            return new ErrorReply("Failed to parse request");
+        if (!acceptedOperations.contains(operation))
+            return new ErrorReply("Unsupported operation \"" + operation + "\"");
+        
+        return null;
+    }
+
     private <T extends Request> T deserializeRequest(String request, Class<T> replyClass) {
         System.out.printf("Received: %s\n", request);
         return gson.fromJson(request, replyClass);
