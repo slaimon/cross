@@ -59,7 +59,7 @@ public class Client {
         try {
             this.commandHandler.logout();
         } catch (Exception e) {
-            System.err.printf("Error: %s\n");
+            System.err.printf("Error: %s\n", e.getMessage());
         }
     }
 
