@@ -1,9 +1,5 @@
 package cross.server;
 
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
-
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
@@ -21,25 +17,6 @@ public class RequestHandler {
         gson = new GsonBuilder()
             .registerTypeAdapter(Request.class, new RequestDeserializer())
             .create();
-    }
-    private static Set<String> acceptedCommands = Set.of(
-        "updateCredentials",
-        "login",
-        "logout",
-        "cancelOrder"
-    );
-    private static Set<String> acceptedOrders = Set.of(
-        "insertLimitOrder",
-        "insertMarketOrder",
-        "insertStopOrder"
-    );
-    private static Set<String> acceptedOperations;
-    static {
-        acceptedOperations = new HashSet<>();
-        acceptedOperations.addAll(acceptedCommands);
-        acceptedOperations.addAll(acceptedOrders);
-        acceptedOperations.add("getPriceHistory");
-        acceptedOperations = Collections.unmodifiableSet(acceptedOperations);
     }
     private ServerState database;
     private User user;
