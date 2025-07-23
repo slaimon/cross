@@ -7,8 +7,8 @@ public class LoginReply extends CommandReply {
     protected Map<Integer,String> getCodeMap() {
         return Map.of(
         100, "OK",
-        101, "invalid password",
-        102, "username not available",
+        101, "credentials mismatch or invalid username",
+        102, "user already logged in",
         103, "generic error"
         );
     }
