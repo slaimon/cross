@@ -41,6 +41,9 @@ public class RequestHandler {
         // controlla se la richiesta è ben formata
         // distingui tra command e order
         return gson.toJson(handleCommand(request));
+    private <T extends Request> T deserializeRequest(String request, Class<T> replyClass) {
+        System.out.printf("Received: %s\n", request);
+        return gson.fromJson(request, replyClass);
     }
 
     private Reply handleCommand(String request) {
