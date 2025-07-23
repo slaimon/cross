@@ -1,15 +1,10 @@
 package cross.requests;
 
 public class LogoutRequest extends Request {
-    class LogoutParams {} 
-    private LogoutParams values;
+    protected RequestParams values;
 
     public LogoutRequest() {
         this.operation = RequestType.logout;
-        this.values = new LogoutParams();
-    }
-
-    public LogoutParams getParams() {
-        return values;
+        this.values = new RequestParams();
     }
 }

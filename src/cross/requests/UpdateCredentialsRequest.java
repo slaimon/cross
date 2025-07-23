@@ -1,7 +1,7 @@
 package cross.requests;
 
 public class UpdateCredentialsRequest extends Request {
-    class UpdateCredentialsParams {
+    class UpdateCredentialsParams extends RequestParams {
         public String username;
         public String old_password;
         public String new_password;
