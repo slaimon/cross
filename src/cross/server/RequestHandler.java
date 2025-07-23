@@ -1,5 +1,9 @@
 package cross.server;
 
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+
 import com.google.gson.Gson;
 
 import cross.replies.LoginReply;
@@ -7,6 +11,26 @@ import cross.replies.Reply;
 
 public class RequestHandler {
     private static Gson gson = new Gson();
+    private static Set<String> acceptedCommands = Set.of(
+        "register",
+        "updateCredentials",
+        "login",
+        "logout",
+        "cancelOrder"
+    );
+    private static Set<String> acceptedOrders = Set.of(
+        "insertLimitOrder",
+        "insertMarketOrder",
+        "insertStopOrder"
+    );
+    private static Set<String> acceptedOperations;
+    static {
+        acceptedOperations = new HashSet<>();
+        acceptedOperations.addAll(acceptedCommands);
+        acceptedOperations.addAll(acceptedOrders);
+        acceptedOperations.add("getPriceHistory");
+        acceptedOperations = Collections.unmodifiableSet(acceptedOperations);
+    }
     private ServerState database;
 
     public RequestHandler(ServerState database) {
