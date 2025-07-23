@@ -22,7 +22,7 @@ public class UpdateCredentialsRequest extends Request {
         return values.new_password;
     }
 
-    public boolean testOldPassword(String password) {
-        return values.old_password.equals(password);
+    public String getOldPassword() {
+        return values.old_password;
     }
 }
