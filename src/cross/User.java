@@ -15,6 +15,16 @@ public class User {
         return this.password.equals(password);
     }
 
+    public boolean setNewPassword(String oldPassword, String newPassword) {
+        if (!testPassword(oldPassword))
+            return false;
+        
+        synchronized (this) {
+            this.password = newPassword;
+        }
+        return true;
+    }
+
     public String getUsername() {
         return username;
     }
