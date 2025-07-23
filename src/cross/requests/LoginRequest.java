@@ -21,7 +21,7 @@ public class LoginRequest extends Request {
     	return values.username;
     }
     
-    public boolean testPassword(String password) {
-        return values.password.equals(password);
+    public String getPassword() {
+        return values.password;
     }
 }
