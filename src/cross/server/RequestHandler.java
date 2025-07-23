@@ -11,11 +11,8 @@ import com.google.gson.JsonParser;
 
 import cross.Message;
 import cross.User;
-import cross.replies.CommandReply;
-import cross.replies.ErrorReply;
-import cross.replies.LoginReply;
-import cross.replies.Reply;
-import cross.requests.Request;
+import cross.replies.*;
+import cross.requests.*;
 
 public class RequestHandler {
     private static Gson gson = new Gson();
