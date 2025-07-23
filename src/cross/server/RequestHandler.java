@@ -40,6 +40,7 @@ public class RequestHandler {
         acceptedOperations = Collections.unmodifiableSet(acceptedOperations);
     }
     private ServerState database;
+    private User user;
 
     public RequestHandler(ServerState database) {
         this.database = database;
