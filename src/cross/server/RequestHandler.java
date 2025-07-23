@@ -35,7 +35,8 @@ public class RequestHandler {
             return serialize(new ErrorReply(e.getMessage()));
         }
 
-        return serialize(handleOperation(requestObject));
+        Reply reply = handleOperation(requestObject);
+        return serialize(reply);
     }
 
     private <T extends Message> String serialize(T message) {
@@ -66,11 +67,30 @@ public class RequestHandler {
         return new LogoutReply("OK");
     }
 
+    private UpdateCredentialsReply handleUpdateCredentials(UpdateCredentialsRequest request) {
+        if (user != null)
+            return new UpdateCredentialsReply("user currently logged in");
+        
+        if (!user.testPassword(request.getOldPassword()))
+            return new UpdateCredentialsReply("credentials mismatch or invalid username");
+        
+        if (user.testPassword(request.getNewPassword()))
+            return new UpdateCredentialsReply("new password equal to old password");
+        
+        if (user.setNewPassword(request.getOldPassword(), request.getNewPassword()))
+            return new UpdateCredentialsReply("OK");
+        else
+            return new UpdateCredentialsReply("generic error");
+
+    }
+
     private Reply handleOperation(Request request) {
         if (request instanceof LoginRequest)
             return handleLogin((LoginRequest) request);
         if (request instanceof LogoutRequest)
             return handleLogout((LogoutRequest) request);
+        if (request instanceof UpdateCredentialsRequest)
+            return handleUpdateCredentials((UpdateCredentialsRequest) request);
         
         String operation = request.getRequestType().toString();
         return new ErrorReply("Unimplemented operation \"" + operation + "\"");
