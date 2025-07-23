@@ -21,7 +21,11 @@ public class RequestDeserializer implements JsonDeserializer<Request> {
         throws JsonParseException
     {
         JsonObject object = json.getAsJsonObject();
-        RequestType type = RequestType.valueOf(object.get("operation").getAsString());
+        JsonElement operation = object.get("operation");
+        if (operation == null)
+            throw new JsonParseException("The request has an unrecognized format");
+        
+        RequestType type = RequestType.valueOf(operation.getAsString());
 
         Class<? extends Request> subclass = typeMap.get(type);
         if (subclass == null)
