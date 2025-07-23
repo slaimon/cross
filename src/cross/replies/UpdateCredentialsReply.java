@@ -15,11 +15,11 @@ public class UpdateCredentialsReply extends CommandReply {
         );
     }
  
-    UpdateCredentialsReply(int code) {
+    public UpdateCredentialsReply(int code) {
         super(code);
     }
 
-    UpdateCredentialsReply(String message) {
+    public UpdateCredentialsReply(String message) {
         super(message);
     }
 }
