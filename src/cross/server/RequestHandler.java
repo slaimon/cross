@@ -17,7 +17,6 @@ import cross.requests.*;
 public class RequestHandler {
     private static Gson gson = new Gson();
     private static Set<String> acceptedCommands = Set.of(
-        "register",
         "updateCredentials",
         "login",
         "logout",
