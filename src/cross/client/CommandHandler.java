@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.rmi.RemoteException;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonSyntaxException;
 
 import cross.exceptions.*;
 import cross.requests.*;
@@ -34,6 +35,8 @@ public class CommandHandler {
             }
         } catch (IOException e) {
             throw new CommunicationException("Failed to read the server's response");
+        } catch (JsonSyntaxException e) {
+            throw new CommunicationException("Failed to parse the server's response");
         }
     }
 
