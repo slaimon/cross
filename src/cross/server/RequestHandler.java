@@ -10,9 +10,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 
 import cross.Message;
 import cross.User;
+import cross.exceptions.CommunicationException;
 import cross.replies.*;
 import cross.requests.*;
 
@@ -50,50 +52,20 @@ public class RequestHandler {
     }
 
     public String handle(String request) {
-        JsonObject object;
-
+        Request requestObject;
         try {
-            object = parseRequest(request);
+            requestObject = gson.fromJson(request, Request.class);
+        } catch (JsonSyntaxException e) {
+            return serialize(new ErrorReply("The request is not valid Json"));
         } catch (JsonParseException e) {
-            return serialize(new ErrorReply("Failed to parse request"));
+            return serialize(new ErrorReply(e.getMessage()));
         }
-
-        // controlla se la richiesta è ben formata
-        ErrorReply error = validateRequest(object);
-        if (error != null)
-            return serialize(error);
-        
-        Request requestObject = gson.fromJson(request, Request.class);
 
         return serialize(handleOperation(requestObject));
     }
 
     private <T extends Message> String serialize(T message) {
         return gson.toJson(message);
-    }
-
-    private JsonObject parseRequest(String request)
-        throws JsonParseException
-    {
-        JsonElement element = JsonParser.parseString(request);
-        return element.getAsJsonObject();
-    }
-
-    /**
-     * Controlla che la richiesta sia ben formata.
-     * 
-     * @param request richiesta arrivata dal client.
-     * @return una ErrorReply con la spiegazione dell'errore, o `null` se non ci sono errori.
-     */
-    private ErrorReply validateRequest(JsonObject request) {
-        String operation = request.get("operation").getAsString();
-
-        if (operation == null)
-            return new ErrorReply("Failed to parse request");
-        if (!acceptedOperations.contains(operation))
-            return new ErrorReply("Unsupported operation \"" + operation + "\"");
-        
-        return null;
     }
 
     private Reply handleOperation(Request request) {
