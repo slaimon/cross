@@ -5,8 +5,10 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
 import cross.Message;
@@ -15,7 +17,12 @@ import cross.replies.*;
 import cross.requests.*;
 
 public class RequestHandler {
-    private static Gson gson = new Gson();
+    private static Gson gson;
+    static {
+        gson = new GsonBuilder()
+            .registerTypeAdapter(Request.class, new RequestDeserializer())
+            .create();
+    }
     private static Set<String> acceptedCommands = Set.of(
         "updateCredentials",
         "login",
@@ -56,9 +63,9 @@ public class RequestHandler {
         if (error != null)
             return serialize(error);
         
-        // ....????
-        
-        return serialize(handleCommand(request));
+        Request requestObject = gson.fromJson(request, Request.class);
+
+        return serialize(handleOperation(requestObject));
     }
 
     private <T extends Message> String serialize(T message) {
@@ -89,12 +96,11 @@ public class RequestHandler {
         return null;
     }
 
-    private <T extends Request> T deserializeRequest(String request, Class<T> replyClass) {
-        System.out.printf("Received: %s\n", request);
-        return gson.fromJson(request, replyClass);
-    }
-
-    private Reply handleCommand(String request) {
-        return new LoginReply(100);
+    private Reply handleOperation(Request request) {
+        if (request instanceof LoginRequest)
+            return new LoginReply(100);
+        
+        String operation = request.getRequestType().toString();
+        return new ErrorReply("Unimplemented operation \"" + operation + "\"");
     }
 }
