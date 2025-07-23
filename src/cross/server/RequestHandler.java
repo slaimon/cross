@@ -6,15 +6,12 @@ import java.util.Set;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 
 import cross.Message;
 import cross.User;
-import cross.exceptions.CommunicationException;
+import cross.exceptions.AuthenticationException;
 import cross.replies.*;
 import cross.requests.*;
 
@@ -68,9 +65,35 @@ public class RequestHandler {
         return gson.toJson(message);
     }
 
+    private LoginReply handleLogin(LoginRequest request) {
+        if (user != null)
+            return new LoginReply("user already logged in");
+        
+        try {
+            user = database.getUser(request.getUsername());
+        } catch (AuthenticationException e) {
+            return new LoginReply("credentials mismatch or invalid username");
+        }
+
+        if (!user.testPassword(request.getPassword()))
+            return new LoginReply("credentials mismatch or invalid username");
+        
+        return new LoginReply("OK");
+    }
+
+    private LogoutReply handleLogout(LogoutRequest request) {
+        if (user == null)
+            return new LogoutReply("user not logged in or generic error");
+        
+        user = null;
+        return new LogoutReply("OK");
+    }
+
     private Reply handleOperation(Request request) {
         if (request instanceof LoginRequest)
-            return new LoginReply(100);
+            return handleLogin((LoginRequest) request);
+        if (request instanceof LogoutRequest)
+            return handleLogout((LogoutRequest) request);
         
         String operation = request.getRequestType().toString();
         return new ErrorReply("Unimplemented operation \"" + operation + "\"");
