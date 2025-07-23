@@ -43,8 +43,16 @@ public class RequestHandler {
     }
 
     public String handle(String request) {
+        JsonObject object;
+
+        try {
+            object = parseRequest(request);
+        } catch (JsonParseException e) {
+            return serialize(new ErrorReply("Failed to parse request"));
+        }
+
         // controlla se la richiesta è ben formata
-        ErrorReply error = validateRequest(request);
+        ErrorReply error = validateRequest(object);
         if (error != null)
             return serialize(error);
         
@@ -57,16 +65,21 @@ public class RequestHandler {
         return gson.toJson(message);
     }
 
+    private JsonObject parseRequest(String request)
+        throws JsonParseException
+    {
+        JsonElement element = JsonParser.parseString(request);
+        return element.getAsJsonObject();
+    }
+
     /**
      * Controlla che la richiesta sia ben formata.
      * 
      * @param request richiesta arrivata dal client.
      * @return una ErrorReply con la spiegazione dell'errore, o `null` se non ci sono errori.
      */
-    private ErrorReply validateRequest(String request) {
-        JsonElement element = JsonParser.parseString(request);
-        JsonObject object = element.getAsJsonObject();
-        String operation = object.get("operation").getAsString();
+    private ErrorReply validateRequest(JsonObject request) {
+        String operation = request.get("operation").getAsString();
 
         if (operation == null)
             return new ErrorReply("Failed to parse request");
