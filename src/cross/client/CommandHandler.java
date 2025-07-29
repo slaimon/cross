@@ -34,7 +34,7 @@ public class CommandHandler {
                 throw new ErrorReplyException(reply);
             }
         } catch (IOException e) {
-            throw new CommunicationException("Failed to read the server's response");
+            throw new CommunicationException(e.getMessage());
         } catch (JsonSyntaxException e) {
             throw new CommunicationException("Failed to parse the server's response");
         }
@@ -111,6 +111,7 @@ public class CommandHandler {
      * 
      * @param username
      * @param password
+     * @throws AuthenticationException se il server rifiuta il login o se il login è già effettuato.
      * @throws CommunicationException se c'è stato un errore di comunicazione con il server.
      */
     public void login(String username, String password)
@@ -143,7 +144,7 @@ public class CommandHandler {
                 CommunicationException
     {
         if (!isLoggedIn) {
-            throw new AuthenticationException("User is not logged in");
+            throw new AuthenticationException("You are not logged in");
         }
 
         sendRequest(new LogoutRequest());
