@@ -20,9 +20,14 @@ public class RequestHandler {
     }
     private ServerState database;
     private User user;
+    private boolean mustQuit = false;
 
     public RequestHandler(ServerState database) {
         this.database = database;
+    }
+
+    public boolean mustQuit() {
+        return this.mustQuit;
     }
 
     public String handle(String request) {
@@ -50,11 +55,14 @@ public class RequestHandler {
         try {
             user = database.getUser(request.getUsername());
         } catch (AuthenticationException e) {
+            this.mustQuit = true;
             return new LoginReply("credentials mismatch or invalid username");
         }
 
-        if (!user.testPassword(request.getPassword()))
+        if (!user.testPassword(request.getPassword())) {
+            this.mustQuit = true;
             return new LoginReply("credentials mismatch or invalid username");
+        }
         
         return new LoginReply("OK");
     }
@@ -64,6 +72,7 @@ public class RequestHandler {
             return new LogoutReply("user not logged in or generic error");
         
         user = null;
+        this.mustQuit = true;
         return new LogoutReply("OK");
     }
 
@@ -71,6 +80,7 @@ public class RequestHandler {
         if (user != null)
             return new UpdateCredentialsReply("user currently logged in");
         
+        this.mustQuit = true; // esci sempre (richiesta a connessione effimera)
         User temp = null;
         try {
             temp = database.getUser(request.getUsername());

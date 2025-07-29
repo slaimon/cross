@@ -25,7 +25,7 @@ public class Worker implements Runnable {
 
     @Override
     public void run() {
-        System.out.printf("Deployed worker for connection at %d\n", client.getPort());
+        System.out.printf("Deployed worker for task %d\n", client.getPort());
         try (BufferedReader in = new BufferedReader(new InputStreamReader(client.getInputStream()))) {
             while (true) {
                 String request = messenger.receive();
@@ -33,12 +33,16 @@ public class Worker implements Runnable {
                 String reply = handler.handle(request);
                 System.out.printf("(%d) << %s\n", client.getPort(), reply);
                 messenger.send(reply);
+                if (handler.mustQuit()) {
+                    System.out.printf("task %d is finished\n", client.getPort());
+                    break;
+                }
             }
         } catch (IOException e) {
             System.err.printf("Failed to read input stream: %s\n", e.getMessage());
         } finally {
             try {
-                System.out.printf("Closing connection at %s", client.getPort());
+                System.out.printf("Closing connection at %s\n", client.getPort());
                 messenger.disconnect();
             } catch (CommunicationException e) {
                 System.err.println(e.getMessage());
