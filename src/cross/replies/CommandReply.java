@@ -45,7 +45,7 @@ public abstract class CommandReply implements Reply {
         this.errorMessage = message;
     }
 
-    public int getResponse() {
+    public int getResponseCode() {
         return response;
     }
 

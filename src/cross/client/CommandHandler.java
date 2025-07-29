@@ -30,7 +30,7 @@ public class CommandHandler {
     {
         try {
             CommandReply reply = deserializeCommandReply(messenger.receive(), replyClass);
-            if(reply.getResponse() != CommandReply.OK) {
+            if(reply.getResponseCode() != CommandReply.OK) {
                 throw new AuthenticationException(reply.getErrorMessage());
             }
         } catch (IOException e) {
