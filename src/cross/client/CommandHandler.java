@@ -26,12 +26,12 @@ public class CommandHandler {
 
     private <T extends CommandReply> void awaitCommandReply(Class<T> replyClass)
         throws  CommunicationException,
-                AuthenticationException
+                ErrorReplyException
     {
         try {
             CommandReply reply = deserialize(messenger.receive(), replyClass);
             if(reply.getResponseCode() != CommandReply.OK) {
-                throw new AuthenticationException(reply.getErrorMessage());
+                throw new ErrorReplyException(reply);
             }
         } catch (IOException e) {
             throw new CommunicationException("Failed to read the server's response");
@@ -98,8 +98,8 @@ public class CommandHandler {
 
         try {
             awaitCommandReply(UpdateCredentialsReply.class);
-        } catch (AuthenticationException | CommunicationException e) {
-            throw e;
+        } catch (ErrorReplyException e) {
+            throw new AuthenticationException(e.getMessage());
         } finally {
             messenger.disconnect();
         }
@@ -126,9 +126,8 @@ public class CommandHandler {
 
         try {
             awaitCommandReply(LoginReply.class);
-        } catch (AuthenticationException | CommunicationException e) {
-            messenger.disconnect();
-            throw e;
+        } catch (ErrorReplyException e) {
+            throw new AuthenticationException(e.getMessage());
         }
 
         isLoggedIn = true;
@@ -148,7 +147,11 @@ public class CommandHandler {
         }
 
         sendRequest(new LogoutRequest());
-        awaitCommandReply(LogoutReply.class);
+        try {
+            awaitCommandReply(LogoutReply.class);
+        } catch (ErrorReplyException e) {
+            throw new AuthenticationException(e.getMessage());
+        }
 
         messenger.disconnect();
         isLoggedIn = false;
