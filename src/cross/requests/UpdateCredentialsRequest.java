@@ -18,6 +18,10 @@ public class UpdateCredentialsRequest extends Request {
         this.values = new UpdateCredentialsParams(username, old_password, new_password);
     }
 
+    public String getUsername() {
+        return values.username;
+    }
+
     public String getNewPassword() {
         return values.new_password;
     }
