@@ -71,17 +71,26 @@ public class RequestHandler {
         if (user != null)
             return new UpdateCredentialsReply("user currently logged in");
         
-        if (!user.testPassword(request.getOldPassword()))
+        User temp = null;
+        try {
+            temp = database.getUser(request.getUsername());
+        } catch (AuthenticationException e) {
+            return new UpdateCredentialsReply("credentials mismatch or invalid username");
+        }
+        
+        if (!temp.testPassword(request.getOldPassword()))
             return new UpdateCredentialsReply("credentials mismatch or invalid username");
         
-        if (user.testPassword(request.getNewPassword()))
+        if (temp.testPassword(request.getNewPassword()))
             return new UpdateCredentialsReply("new password equal to old password");
         
-        if (user.setNewPassword(request.getOldPassword(), request.getNewPassword()))
+        // TODO: questo metodo setNewPassword non mi piace.
+        // Piuttosto dovrei aggiungere un metodo alla classe ServerState
+        // per cambiare la password di un utente.
+        if (temp.setNewPassword(request.getOldPassword(), request.getNewPassword()))
             return new UpdateCredentialsReply("OK");
         else
             return new UpdateCredentialsReply("generic error");
-
     }
 
     private Reply handleOperation(Request request) {
