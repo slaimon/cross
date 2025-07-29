@@ -15,7 +15,7 @@ public class CommandHandler {
     private Gson gson;
     private ClientMessenger messenger;
 
-    private <T extends CommandReply> T deserializeCommandReply(String reply, Class<T> replyClass) {
+    private <T extends Reply> T deserialize(String reply, Class<T> replyClass) {
         System.out.printf("Received from server: %s\n", reply);
         return gson.fromJson(reply, replyClass);
     }
@@ -29,7 +29,7 @@ public class CommandHandler {
                 AuthenticationException
     {
         try {
-            CommandReply reply = deserializeCommandReply(messenger.receive(), replyClass);
+            CommandReply reply = deserialize(messenger.receive(), replyClass);
             if(reply.getResponseCode() != CommandReply.OK) {
                 throw new AuthenticationException(reply.getErrorMessage());
             }
