@@ -55,7 +55,7 @@ public class Messenger {
      * @return dispositivo pronto per la scrittura sul Socket.
      * @throws IOException se non riesce a leggere lo Stream del Socket.
      */
-    protected PrintWriter createWriter(Socket socket)
+    protected static PrintWriter createWriter(Socket socket)
         throws IOException
     {
         return new PrintWriter
@@ -72,7 +72,7 @@ public class Messenger {
      * @return dispositivo pronto per la lettura del Socket.
      * @throws IOException se non riesce a leggere lo Stream del Socket.
      */
-    protected BufferedReader createReader(Socket socket)
+    protected static BufferedReader createReader(Socket socket)
         throws IOException
     {
         return new BufferedReader
@@ -91,13 +91,19 @@ public class Messenger {
     public Messenger(Socket socket) 
         throws CommunicationException
     {
-        this.socket = socket;
+        PrintWriter out;
+        BufferedReader in;
+
         try {
-            this.out = createWriter(socket);
-            this.in = createReader(socket);
+            out = createWriter(socket);
+            in = createReader(socket);
         } catch (IOException e) {
             throw new CommunicationException("Failed to read socket", e);
         }
+
+        this.socket = socket;
+        this.out = out;
+        this.in = in;
     }
 
     /**
@@ -108,7 +114,8 @@ public class Messenger {
      * @param port numero di porta su cui l'host è in ascolto.
      */
     public Messenger(String name, int port) {
-        this.setTarget(name, port);
+        this.name = name;
+        this.port = port;
     }
 
     /**
@@ -145,7 +152,7 @@ public class Messenger {
     /**
      * Chiude il Socket.
      * 
-     * @throws IOException se avviene un errore durante la chiusura del Socket.
+     * @throws CommunicationException se avviene un errore durante la chiusura del Socket.
      */
     public void disconnect()
         throws CommunicationException
