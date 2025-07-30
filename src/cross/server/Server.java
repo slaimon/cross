@@ -4,6 +4,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+
+import com.google.gson.JsonSyntaxException;
+
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
@@ -16,6 +19,7 @@ import java.rmi.server.*;
 import cross.exceptions.CommunicationException;
 import cross.RegistrationInterface;
 import cross.RegistrationService;
+import cross.Persistence;
 
 public class Server {
     private ServerConfig config;
@@ -40,8 +44,14 @@ public class Server {
 
     public Server(String config_file) {
         this.database = new ServerState();
-        this.config = new ServerConfig();
-        config.load(config_file);
+        try {
+            this.config = Persistence.load(config_file, ServerConfig.class);
+        } catch (IOException | JsonSyntaxException e) {
+            System.err.printf("WARNING: Failed to load configuration file %s\n", config_file);
+            System.err.printf("-------- %s\n", e.getMessage());
+            System.err.printf("-------- Falling back to default settings\n");
+            this.config = new ServerConfig();
+        }
 
         // TODO: possibile semplificare questo costruttore? FixedThreadPool etc...
         // o forse meglio ancora usare un threadpool di dimensione variabile
