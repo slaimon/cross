@@ -8,16 +8,22 @@ import cross.exceptions.AuthenticationException;
 /**
  * UserBook rappresenta un elenco di utenti e delle loro password.
  * Supporta operazioni di creazione, lookup e modifica delle credenziali.
+ * Le credenziali vengono immagazzinate in modo "sicuro" usando un PasswordHasher.
  */
 public class UserBook {
+    private PasswordHasher hasher;
     // Mappa da username a password
     private Map<String, String> users;
+    // Mappa da username a salt
+    private Map<String, String> salts;
 
     /**
      * Crea un nuovo UserBook vuoto.
      */
     public UserBook() {
-        users = new ConcurrentHashMap<>();
+        this.users = new ConcurrentHashMap<>();
+        this.salts = new ConcurrentHashMap<>();
+        this.hasher = new PasswordHasher(5, 10);
     }
 
     /**
@@ -37,12 +43,14 @@ public class UserBook {
      * @param password password.
      * @throws AuthenticationException se il nome utente è già in uso.
      */
-    public void createUser(String username, String password)
+    public synchronized void createUser(String username, String password)
         throws AuthenticationException
     {
-        if(users.putIfAbsent(username, password) != null) {
+        if (isRegistered(username)) {
             throw new AuthenticationException("Extant username");
         }
+
+        setPassword(username, password);
     }
 
     /**
@@ -51,11 +59,19 @@ public class UserBook {
      * @param password password da verificare.
      * @return true sse l'utente è registrato AND la password è corretta.
      */
-    public boolean testPassword(String username, String password) {
-        if (users.get(username) == null)
+    public synchronized boolean testPassword(String username, String password) {
+        // recupera lo hash dell'utente
+        String passwordHash = users.get(username);
+        if (passwordHash == null) {
             return false;
-        if (!users.get(username).equals(password))
+        }
+
+        // recupera il salt dell'utente e confronta la password
+        String salt = salts.get(username);
+        if (!passwordHash.equals(hasher.hash(password, salt))) {
             return false;
+        }
+
         return true;
     }
 
@@ -66,17 +82,32 @@ public class UserBook {
      * @param new_password password desiderata.
      * @throws AuthenticationException se l'utente non esiste o se la vecchia password non è corretta.
      */
-    public void setNewPassword(String username, String old_password, String new_password)
+    public synchronized void setNewPassword(String username, String old_password, String new_password)
         throws AuthenticationException
     {
-        String password = users.get(username);
-        if (password == null) {
+        if (users.get(username) == null) {
             throw new AuthenticationException("No such username");
         }
-        if (!password.equals(old_password)) {
+
+        if (!testPassword(username, old_password)) {
             throw new AuthenticationException("Incorrect password");
         }
-        String result = users.put(username, new_password);
-        assert(result.equals(old_password));
+
+        setPassword(username, new_password);
+    }
+
+    /**
+     * Associa la password al nome utente in modo sicuro.
+     * Viene creato un nuovo salt per ogni chiamata a questo metodo. 
+     * @param username nome utente.
+     * @param password nuova password.
+     */
+    private synchronized void setPassword(String username, String password) {
+        // salva il salt per l'utente
+        String salt = hasher.getSalt();
+        salts.put(username, salt);
+
+        // registra l'utente
+        users.put(username, hasher.hash(password, salt));
     }
 }
