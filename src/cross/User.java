@@ -1,14 +1,12 @@
 package cross;
 
 public class User {
-    private String username;
-    private String password;
-    private boolean isLoggedOn;
+    private final String username;
+    private final String password;
 
     public User(String username, String password) {
         this.username = username;
         this.password = password;
-        this.isLoggedOn = false;
     }
 
     public boolean testPassword(String password) {
@@ -17,9 +15,5 @@ public class User {
 
     public String getUsername() {
         return username;
-    }
-
-    public boolean isLoggedOn() {
-        return isLoggedOn;
     }
 }
