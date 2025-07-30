@@ -6,6 +6,6 @@
   "corePoolSize": 10,
   "maxPoolSize": 10,
   "sessionTimeoutMinutes": 5,
-  "persistenceTimeoutMinutes": 5,
+  "persistenceDelayMinutes": 1,
   "databaseFile": "../database.json"
 }

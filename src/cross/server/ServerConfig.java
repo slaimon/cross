@@ -13,7 +13,7 @@ public class ServerConfig {
     // user session config
     private int sessionTimeoutMinutes = 5;
     // server persistence config
-    private int persistenceDelayMinutes = 5;
+    private int persistenceDelayMinutes = 1;
     private String databaseFile = "../database.json";
 
     public String serviceName() {
