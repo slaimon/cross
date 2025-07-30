@@ -1,13 +1,14 @@
 package cross;
 
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.Writer;
 
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
+import com.google.gson.stream.JsonReader;
 
 public final class Persistence {
 
@@ -17,24 +18,22 @@ public final class Persistence {
     // il motivo è che Java non permette classi statiche top-level.
     private Persistence() {}
 
-    private static final Gson gson = new Gson();
-
     public static <T> T load(String filename, Class<T> classOfT) 
         throws  IOException,
                 JsonSyntaxException
     {
-        try (InputStream file = new FileInputStream(filename)) {
-            String data = String.valueOf(file.readAllBytes());
-            return gson.fromJson(data, classOfT);
+        Gson gson = new Gson();
+        try (JsonReader reader = new JsonReader(new FileReader(filename))) {
+            return gson.fromJson(reader, classOfT);
         }
     }
 
     public static void save(String filename, Object object)
         throws IOException
     {
-        try (OutputStream file = new FileOutputStream(filename)) {
-            String data = gson.toJson(object);
-            file.write(data.getBytes());
+        Gson gson = new GsonBuilder().setPrettyPrinting().create();
+        try (Writer writer = new FileWriter(filename)) {
+            gson.toJson(object, writer);
         }
     }
 }
