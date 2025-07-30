@@ -35,7 +35,7 @@ public class Server {
                 Socket client = server.accept();
                 client.setSoTimeout(sessionTimeout);
                 try {
-                    clientHandlerPool.submit(new Worker(client, database));
+                    clientHandlerPool.submit(new ConnectionWorker(client, database));
                 } catch (CommunicationException e) {
                     System.out.print("Error reading client socket");
                 }

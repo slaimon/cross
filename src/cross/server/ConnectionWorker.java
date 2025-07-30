@@ -8,7 +8,7 @@ import java.net.Socket;
 import cross.Messenger;
 import cross.exceptions.CommunicationException;
 
-public class Worker implements Runnable {
+public class ConnectionWorker implements Runnable {
     private Socket client;
     private Messenger messenger;
     private RequestHandler handler;
@@ -16,7 +16,7 @@ public class Worker implements Runnable {
     
     // TODO ServerState dovrebbe includere OrderBook, database utenti e password, etc...
     // tutto ciò che il worker deve poter leggere e/o modificare. 
-    public Worker(Socket client, ServerState database) 
+    public ConnectionWorker(Socket client, ServerState database) 
         throws CommunicationException
     {
         this.client = client;
