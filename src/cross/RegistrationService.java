@@ -4,12 +4,13 @@ import java.rmi.RemoteException;
 
 import cross.exceptions.AuthenticationException;
 import cross.server.ServerState;
+import cross.server.UserBook;
 
 public class RegistrationService implements RegistrationInterface {
-    ServerState database;
+    private UserBook users;
 
     public RegistrationService(ServerState database) {
-        this.database = database;
+        this.users = database.getUserBook();
     }
 
     @Override
@@ -17,7 +18,7 @@ public class RegistrationService implements RegistrationInterface {
         throws  RemoteException,
                 AuthenticationException
     {
-        database.createUser(username, password);
+        users.createUser(username, password);
         return true;
     }
 }

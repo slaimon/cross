@@ -18,12 +18,12 @@ public class RequestHandler {
             .registerTypeAdapter(Request.class, new RequestDeserializer())
             .create();
     }
-    private ServerState database;
+    private UserBook users;
     private User user;
     private boolean mustQuit = false;
 
     public RequestHandler(ServerState database) {
-        this.database = database;
+        this.users = database.getUserBook();
     }
 
     public boolean mustQuit() {
@@ -53,7 +53,7 @@ public class RequestHandler {
             return new LoginReply("user already logged in");
         
         try {
-            user = database.getUser(request.getUsername());
+            user = users.getUser(request.getUsername());
         } catch (AuthenticationException e) {
             this.mustQuit = true;
             return new LoginReply("credentials mismatch or invalid username");
@@ -81,26 +81,18 @@ public class RequestHandler {
             return new UpdateCredentialsReply("user currently logged in");
         
         this.mustQuit = true; // esci sempre (richiesta a connessione effimera)
-        User temp = null;
-        try {
-            temp = database.getUser(request.getUsername());
-        } catch (AuthenticationException e) {
-            return new UpdateCredentialsReply("credentials mismatch or invalid username");
-        }
         
-        if (!temp.testPassword(request.getOldPassword()))
-            return new UpdateCredentialsReply("credentials mismatch or invalid username");
-        
-        if (temp.testPassword(request.getNewPassword()))
+        if (request.getOldPassword().equals(request.getNewPassword()))
             return new UpdateCredentialsReply("new password equal to old password");
         
-        // TODO: questo metodo setNewPassword non mi piace.
-        // Piuttosto dovrei aggiungere un metodo alla classe ServerState
-        // per cambiare la password di un utente.
-        if (temp.setNewPassword(request.getOldPassword(), request.getNewPassword()))
+        try {
+            users.setNewPassword(request.getUsername(),
+                                    request.getOldPassword(),
+                                    request.getNewPassword());
             return new UpdateCredentialsReply("OK");
-        else
-            return new UpdateCredentialsReply("generic error");
+        } catch(AuthenticationException e) {
+            return new UpdateCredentialsReply("credentials mismatch or invalid username");
+        }
     }
 
     private Reply handleOperation(Request request) {
