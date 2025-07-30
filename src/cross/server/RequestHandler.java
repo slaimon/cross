@@ -6,20 +6,19 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
 
 import cross.Message;
-import cross.User;
 import cross.exceptions.AuthenticationException;
 import cross.replies.*;
 import cross.requests.*;
 
 public class RequestHandler {
+    private UserBook users;
     private static Gson gson;
     static {
         gson = new GsonBuilder()
             .registerTypeAdapter(Request.class, new RequestDeserializer())
             .create();
     }
-    private UserBook users;
-    private User user;
+    private String username = null;
     private boolean mustQuit = false;
 
     public RequestHandler(ServerState database) {
@@ -48,18 +47,12 @@ public class RequestHandler {
         return gson.toJson(message);
     }
 
-    private LoginReply handleLogin(LoginRequest request) {
-        if (user != null)
+    private LoginReply login(LoginRequest request) {
+        if (username != null)
             return new LoginReply("user already logged in");
-        
-        try {
-            user = users.getUser(request.getUsername());
-        } catch (AuthenticationException e) {
-            this.mustQuit = true;
-            return new LoginReply("credentials mismatch or invalid username");
-        }
 
-        if (!user.testPassword(request.getPassword())) {
+        username = request.getUsername();
+        if (!users.testPassword(username, request.getPassword())) {
             this.mustQuit = true;
             return new LoginReply("credentials mismatch or invalid username");
         }
@@ -67,17 +60,17 @@ public class RequestHandler {
         return new LoginReply("OK");
     }
 
-    private LogoutReply handleLogout(LogoutRequest request) {
-        if (user == null)
+    private LogoutReply logout(LogoutRequest request) {
+        if (username == null)
             return new LogoutReply("user not logged in or generic error");
         
-        user = null;
+        username = null;
         this.mustQuit = true;
         return new LogoutReply("OK");
     }
 
-    private UpdateCredentialsReply handleUpdateCredentials(UpdateCredentialsRequest request) {
-        if (user != null)
+    private UpdateCredentialsReply updateCredentials(UpdateCredentialsRequest request) {
+        if (username != null)
             return new UpdateCredentialsReply("user currently logged in");
         
         this.mustQuit = true; // esci sempre (richiesta a connessione effimera)
@@ -87,8 +80,8 @@ public class RequestHandler {
         
         try {
             users.setNewPassword(request.getUsername(),
-                                    request.getOldPassword(),
-                                    request.getNewPassword());
+                                 request.getOldPassword(),
+                                 request.getNewPassword());
             return new UpdateCredentialsReply("OK");
         } catch(AuthenticationException e) {
             return new UpdateCredentialsReply("credentials mismatch or invalid username");
@@ -97,11 +90,11 @@ public class RequestHandler {
 
     private Reply handleOperation(Request request) {
         if (request instanceof LoginRequest)
-            return handleLogin((LoginRequest) request);
+            return login((LoginRequest) request);
         if (request instanceof LogoutRequest)
-            return handleLogout((LogoutRequest) request);
+            return logout((LogoutRequest) request);
         if (request instanceof UpdateCredentialsRequest)
-            return handleUpdateCredentials((UpdateCredentialsRequest) request);
+            return updateCredentials((UpdateCredentialsRequest) request);
         
         String operation = request.getRequestType().toString();
         return new ErrorReply("Unimplemented operation \"" + operation + "\"");
