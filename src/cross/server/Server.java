@@ -1,7 +1,10 @@
 package cross.server;
 
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
@@ -25,6 +28,20 @@ public class Server {
     private ServerConfig config;
     private ServerState database;
     private ExecutorService clientHandlerPool;
+    private ScheduledFuture<?> persistence = null;
+    private Thread shutdown = new Thread(() -> {
+        System.out.println("Shutting down server...");
+        if (persistence != null) {
+            persistence.cancel(false);
+        }
+        clientHandlerPool.shutdownNow();
+        try {
+            Persistence.save(config.databaseFile(), database);
+        } catch (IOException e) {
+            System.err.printf("Failed to save the database to %s\n", config.databaseFile());
+            System.err.println(e.getMessage());
+        }
+    });
 	
     private void listenForNewClients() {
         try (ServerSocket server = new ServerSocket(config.acceptPort())) {
@@ -75,8 +92,21 @@ public class Server {
         }
     }
 
+    private void schedulePersistence() {
+        ScheduledExecutorService scheduler =
+            Executors.newScheduledThreadPool(1);
+        
+        this.persistence = scheduler.scheduleWithFixedDelay
+            (new PersistenceWorker(database, config), 
+            config.persistenceDelayMinutes(),
+            config.persistenceDelayMinutes(),
+            TimeUnit.MINUTES);
+    }
+
     public void run() {
         startRegistrationService();
+        schedulePersistence();
+        Runtime.getRuntime().addShutdownHook(shutdown);
         System.out.printf("""
             Server ready
                 registration service @ %s:%d
