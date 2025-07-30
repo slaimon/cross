@@ -54,16 +54,15 @@ public class TesterMain {
             Socket socket = new Socket(InetAddress.getByName(name), port);
             PrintWriter writer = new PrintWriter
             (new BufferedWriter
-                (new OutputStreamWriter(socket.getOutputStream(), "UTF-8"))
+                (new OutputStreamWriter(socket.getOutputStream(), "UTF-8")),true
             );
             BufferedReader reader = new BufferedReader
                 (new InputStreamReader(socket.getInputStream()));
         ){
-            char[] dest = new char[100];
             writer.println(request);
             System.out.println("Request sent");
-            reader.read(dest);
-            System.out.println(dest.toString());
+            String reply = reader.readLine();
+            System.out.println(reply);
         } catch (IOException e) {
             e.printStackTrace();
             System.exit(3);
