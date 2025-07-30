@@ -16,7 +16,7 @@ public class PasswordHasher {
         this.generator = new SecureRandom();
     }
 
-    public String getSalt() {
+    public String newSalt() {
         int len = generator.nextInt(minSaltLength, maxSaltLength+1);
         char[] salt = new char[len];
         for (int i = 0; i < len; ++i) {
@@ -25,7 +25,12 @@ public class PasswordHasher {
         return String.valueOf(salt);
     }
 
-    public String hash(String password, String salt) {
-        return Hashing.sha256().hashString(salt+password,StandardCharsets.UTF_8).toString();
+    public HashedPassword hash(String password, String salt) {
+        return new HashedPassword(
+            Hashing.sha256()
+                .hashString(salt+password,StandardCharsets.UTF_8)
+                .toString(),
+            salt
+        );
     }
 }
