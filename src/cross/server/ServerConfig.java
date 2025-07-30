@@ -12,6 +12,9 @@ public class ServerConfig {
     private int maxPoolSize = 10;
     // user session config
     private int sessionTimeoutMinutes = 5;
+    // security config
+    private int minSaltLength = 5;
+    private int maxSaltLength = 10;
     // server persistence config
     private int persistenceDelayMinutes = 1;
     private String databaseFile = "../database.json";
@@ -42,6 +45,14 @@ public class ServerConfig {
 
     public int sessionTimeoutMinutes() {
         return sessionTimeoutMinutes;
+    }
+
+    public int minSaltLength() {
+        return minSaltLength;
+    }
+
+    public int maxSaltLength() {
+        return maxSaltLength;
     }
 
     public int persistenceDelayMinutes() {
