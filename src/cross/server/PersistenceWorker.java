@@ -1,0 +1,24 @@
+package cross.server;
+
+import java.io.IOException;
+
+import cross.Persistence;
+
+public class PersistenceWorker implements Runnable {
+    private ServerState database;
+    private ServerConfig config;
+
+    public PersistenceWorker(ServerState database, ServerConfig config) {
+        this.database = database;
+        this.config = config;
+    }
+
+    public void run() {
+        try {
+            Persistence.save(config.databaseFile(), database);
+        } catch (IOException e) {
+            System.err.printf("WARNING: Failed to save database to file %s\n", config.databaseFile());
+            System.err.println(e.getMessage());
+        }
+    }
+}
