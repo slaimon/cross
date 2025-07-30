@@ -14,7 +14,7 @@ public class ServerConfig {
     private int sessionTimeoutMinutes = 5;
     // server persistence config
     private int persistenceTimeoutMinutes = 5;
-    private String databaseFile = "./database.json";
+    private String databaseFile = "../database.json";
 
     public String serviceName() {
         return serviceName;
