@@ -12,18 +12,26 @@ import cross.exceptions.AuthenticationException;
  */
 public class UserBook {
     private PasswordHasher hasher;
-    // Mappa da username a password
-    private Map<String, String> users;
-    // Mappa da username a salt
-    private Map<String, String> salts;
+    // Mappa da username a password criptate
+    private Map<String, HashedPassword> users;
 
     /**
      * Crea un nuovo UserBook vuoto.
+     * @param config configurazione del server.
      */
-    public UserBook() {
+    public UserBook(ServerConfig config) {
         this.users = new ConcurrentHashMap<>();
-        this.salts = new ConcurrentHashMap<>();
-        this.hasher = new PasswordHasher(5, 10);
+        this.hasher = new PasswordHasher(config.minSaltLength(), config.maxSaltLength());
+    }
+    
+    /**
+     * Crea un nuovo UserBook a partire da una mappa preesistente.
+     * @param users mappa da username a hash.
+     * @param config configurazione del server.
+     */
+    public UserBook(Map<String, HashedPassword> users, ServerConfig config) {
+        this.users = users;
+        this.hasher = new PasswordHasher(config.minSaltLength(), config.maxSaltLength());
     }
 
     /**
@@ -61,14 +69,14 @@ public class UserBook {
      */
     public synchronized boolean testPassword(String username, String password) {
         // recupera lo hash dell'utente
-        String passwordHash = users.get(username);
-        if (passwordHash == null) {
+        HashedPassword storedHash = users.get(username);
+        if (storedHash == null) {
             return false;
         }
 
-        // recupera il salt dell'utente e confronta la password
-        String salt = salts.get(username);
-        if (!passwordHash.equals(hasher.hash(password, salt))) {
+        // calcola lo hash della password e confrontala con lo hash nel database
+        HashedPassword incomingHash = hasher.hash(password, storedHash.getSalt());
+        if (!storedHash.equals(incomingHash)) {
             return false;
         }
 
@@ -103,11 +111,7 @@ public class UserBook {
      * @param password nuova password.
      */
     private synchronized void setPassword(String username, String password) {
-        // salva il salt per l'utente
-        String salt = hasher.getSalt();
-        salts.put(username, salt);
-
-        // registra l'utente
-        users.put(username, hasher.hash(password, salt));
+        HashedPassword hash = hasher.hash(password, hasher.newSalt());
+        users.put(username, hash);
     }
 }
