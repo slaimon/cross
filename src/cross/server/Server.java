@@ -60,7 +60,6 @@ public class Server {
     }
 
     public Server(String config_file) {
-        this.database = new ServerState();
         try {
             this.config = Persistence.load(config_file, ServerConfig.class);
         } catch (IOException | JsonSyntaxException e) {
@@ -69,6 +68,7 @@ public class Server {
             System.err.println("Falling back to default settings");
             this.config = new ServerConfig();
         }
+        this.database = new ServerState(config);
 
         // TODO: possibile semplificare questo costruttore? FixedThreadPool etc...
         // o forse meglio ancora usare un threadpool di dimensione variabile
