@@ -12,6 +12,7 @@ public class Worker implements Runnable {
     private Socket client;
     private Messenger messenger;
     private RequestHandler handler;
+    private String task_id;
     
     // TODO ServerState dovrebbe includere OrderBook, database utenti e password, etc...
     // tutto ciò che il worker deve poter leggere e/o modificare. 
@@ -25,24 +26,28 @@ public class Worker implements Runnable {
 
     @Override
     public void run() {
-        System.out.printf("Deployed worker for task %d\n", client.getPort());
+        // Userei client.getRemoteAddress() se tutti gli IP remoti non fossero il localhost.
+        // In questo caso, client.getPort() è più coinciso
+        this.task_id = String.valueOf(client.getPort());
+        System.out.printf("Deployed worker for task %s\n", task_id);
+
         try (BufferedReader in = new BufferedReader(new InputStreamReader(client.getInputStream()))) {
             while (true) {
                 String request = messenger.receive();
-                System.out.printf("(%d) >> %s\n", client.getPort(), request);
+                System.out.printf("(%s) >> %s\n", task_id, request);
                 String reply = handler.handle(request);
-                System.out.printf("(%d) << %s\n", client.getPort(), reply);
+                System.out.printf("(%s) << %s\n", task_id, reply);
                 messenger.send(reply);
                 if (handler.mustQuit()) {
-                    System.out.printf("task %d is finished\n", client.getPort());
+                    System.out.printf("Task %s is finished\n", task_id);
                     break;
                 }
             }
         } catch (IOException e) {
-            System.err.printf("Failed to read input stream: %s\n", e.getMessage());
+            System.err.printf("%s: %s\n", task_id, e.getMessage());
         } finally {
             try {
-                System.out.printf("Closing connection at %s\n", client.getPort());
+                System.out.printf("Closing connection at %s\n", task_id);
                 messenger.disconnect();
             } catch (CommunicationException e) {
                 System.err.println(e.getMessage());
