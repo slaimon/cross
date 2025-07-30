@@ -1,0 +1,11 @@
+{
+  "serviceName": "RMICross",
+  "registryPort": 12120,
+  "hostName": "localhost",
+  "acceptPort": 666,
+  "corePoolSize": 10,
+  "maxPoolSize": 10,
+  "sessionTimeoutMinutes": 5,
+  "persistenceTimeoutMinutes": 5,
+  "databaseFile": "../database.json"
+}
