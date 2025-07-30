@@ -48,8 +48,8 @@ public class Server {
             this.config = Persistence.load(config_file, ServerConfig.class);
         } catch (IOException | JsonSyntaxException e) {
             System.err.printf("WARNING: Failed to load configuration file %s\n", config_file);
-            System.err.printf("-------- %s\n", e.getMessage());
-            System.err.printf("-------- Falling back to default settings\n");
+            System.err.println(e.getMessage());
+            System.err.println("Falling back to default settings");
             this.config = new ServerConfig();
         }
 
