@@ -14,8 +14,6 @@ public class ConnectionWorker implements Runnable {
     private RequestHandler handler;
     private String task_id;
     
-    // TODO ServerState dovrebbe includere OrderBook, database utenti e password, etc...
-    // tutto ciò che il worker deve poter leggere e/o modificare. 
     public ConnectionWorker(Socket client, ServerState database) 
         throws CommunicationException
     {
