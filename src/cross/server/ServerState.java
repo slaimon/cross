@@ -1,13 +1,13 @@
 package cross.server;
 
 public class ServerState {
-    private UserBook users;
+    private UserBook userbook;
     
     public ServerState(ServerConfig config) {
-        this.users = new UserBook(config);
+        this.userbook = new UserBook(config);
     }
 
     public UserBook getUserBook() {
-        return users;
+        return userbook;
     }
 }
