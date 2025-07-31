@@ -2,8 +2,8 @@
   "userbook": {
     "users": {
       "slaimon": {
-        "hash": "387f2802f8e79ff95c2c6b1e1151ba18727718c4385f75309aebe707a5fd4080",
-        "salt": "3pdw83vskwe7ktpp"
+        "hash": "pippo",
+        "salt": ""
       }
     }
   }
