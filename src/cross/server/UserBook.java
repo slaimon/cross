@@ -11,7 +11,7 @@ import cross.exceptions.AuthenticationException;
  * Le credenziali vengono immagazzinate in modo "sicuro" usando un PasswordHasher.
  */
 public class UserBook {
-    private PasswordHasher hasher;
+    private transient PasswordHasher hasher;
     // Mappa da username a password criptate
     private Map<String, HashedPassword> users;
 
