@@ -29,8 +29,14 @@ import cross.RegistrationService;
 import cross.Persistence;
 
 public class Server {
+    private static String filename_config = "server-config.json";
+    private static String filename_database = "server-database.json";
+
     private ServerConfig config;
     private ServerState database;
+    private String path_config;
+    private String path_database;
+
     private ExecutorService clientHandlerPool;
     private ScheduledFuture<?> persistence = null;
     private Thread shutdown = new Thread(() -> {
@@ -40,9 +46,9 @@ public class Server {
         }
         clientHandlerPool.shutdownNow();
         try {
-            Persistence.saveObject(config.databaseFile(), database);
+            Persistence.saveObject(path_database, database);
         } catch (IOException e) {
-            System.err.printf("Failed to save the database to %s\n", config.databaseFile());
+            System.err.printf("Failed to save the database to %s\n", path_database);
             System.err.println(e.getMessage());
         }
     });
@@ -63,9 +69,11 @@ public class Server {
         }
     }
 
-    public Server(String filename) {
-        this.config = loadConfig(filename);
-        this.database = loadState(config);
+    public Server(String serverDirectory) {
+        this.path_config = serverDirectory + "/" + filename_config;
+        this.path_database = serverDirectory + "/" + filename_database;
+        this.config = loadConfig(path_config);
+        this.database = loadState(path_database, config);
 
         // TODO: possibile semplificare questo costruttore? FixedThreadPool etc...
         // o forse meglio ancora usare un threadpool di dimensione variabile
@@ -94,7 +102,7 @@ public class Server {
             Executors.newScheduledThreadPool(1);
         
         this.persistence = scheduler.scheduleWithFixedDelay
-            (new PersistenceWorker(database, config), 
+            (new PersistenceWorker(database, path_database), 
             config.persistenceDelayMinutes(),
             config.persistenceDelayMinutes(),
             TimeUnit.MINUTES);
@@ -119,8 +127,7 @@ public class Server {
         }
     }
 
-    private ServerState loadState(ServerConfig config) {
-        String filename = config.databaseFile();
+    private ServerState loadState(String filename, ServerConfig config) {
         Gson gson = new GsonBuilder()
                             .registerTypeAdapter(
                                 UserBook.class,

@@ -3,24 +3,23 @@ package cross.server.persistence;
 import java.io.IOException;
 
 import cross.Persistence;
-import cross.server.ServerConfig;
 import cross.server.ServerState;
 
 public class PersistenceWorker implements Runnable {
     private ServerState database;
-    private ServerConfig config;
+    private String filename;
 
-    public PersistenceWorker(ServerState database, ServerConfig config) {
+    public PersistenceWorker(ServerState database, String filename) {
         this.database = database;
-        this.config = config;
+        this.filename = filename;
     }
 
     public void run() {
-        System.out.printf("Saving server database to %s\n", config.databaseFile());
+        System.out.printf("Saving server database to %s\n", filename);
         try {
-            Persistence.saveObject(config.databaseFile(), database);
+            Persistence.saveObject(filename, database);
         } catch (IOException e) {
-            System.err.printf("WARNING: Failed to save database to file %s\n", config.databaseFile());
+            System.err.printf("WARNING: Failed to save database to file %s\n", filename);
             System.err.println(e.getMessage());
         }
     }
