@@ -31,13 +31,4 @@ public class HashedPassword {
     public String getSalt() {
         return salt;
     }
-
-    @Override
-    public boolean equals(Object x) {
-        if(x instanceof HashedPassword) {
-            HashedPassword x_ = (HashedPassword) x;
-            return hash.equals(x_.getHash());
-        }
-        return false;
-    }
 }
