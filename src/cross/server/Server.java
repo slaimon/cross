@@ -2,10 +2,8 @@ package cross.server;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 import com.google.gson.Gson;
@@ -29,6 +27,7 @@ import cross.RegistrationService;
 import cross.Persistence;
 
 public class Server {
+    // nomi file di persistenza
     private static String filename_config = "server-config.json";
     private static String filename_database = "server-database.json";
 
@@ -39,6 +38,8 @@ public class Server {
 
     private ExecutorService clientHandlerPool;
     private ScheduledFuture<?> persistence = null;
+
+    // funzione da registrare come Shutdown Hook
     private Thread shutdown = new Thread(() -> {
         System.out.println("Shutting down server...");
         if (persistence != null) {
@@ -52,7 +53,24 @@ public class Server {
             System.err.println(e.getMessage());
         }
     });
+
+    /**
+     * Crea un nuovo server CROSS.
+     * @param serverDirectory directory dove si trovano i file di persistenza.
+     */
+    public Server(String serverDirectory) {
+        this.path_config = serverDirectory + "/" + filename_config;
+        this.path_database = serverDirectory + "/" + filename_database;
+        this.config = loadConfig(path_config);
+        this.database = loadState(path_database, config);
+
+        // TODO: decidere se mantenere FixedThreadPool e se sì cambiare ServerConfig
+        clientHandlerPool = Executors.newFixedThreadPool(config.maxPoolSize());
+    }
 	
+    /**
+     * Welcome Loop del server.
+     */
     private void listenForNewClients() {
         try (ServerSocket server = new ServerSocket(config.acceptPort())) {
             while(true) {
@@ -69,20 +87,9 @@ public class Server {
         }
     }
 
-    public Server(String serverDirectory) {
-        this.path_config = serverDirectory + "/" + filename_config;
-        this.path_database = serverDirectory + "/" + filename_database;
-        this.config = loadConfig(path_config);
-        this.database = loadState(path_database, config);
-
-        // TODO: possibile semplificare questo costruttore? FixedThreadPool etc...
-        // o forse meglio ancora usare un threadpool di dimensione variabile
-        clientHandlerPool = new ThreadPoolExecutor
-            (config.corePoolSize(), config.maxPoolSize(),
-            0L, TimeUnit.MILLISECONDS,
-            new LinkedBlockingQueue<Runnable>());
-    }
-
+    /**
+     * Inizializza il servizio di registrazione dei nuovi utenti.
+     */
     private void startRegistrationService() {
         try {
             RegistrationService service = new RegistrationService(database);
@@ -97,6 +104,9 @@ public class Server {
         }
     }
 
+    /**
+     * Inizializza il thread di persistenza per venire lanciato a intervalli regolari.
+     */
     private void schedulePersistence() {
         ScheduledExecutorService scheduler =
             Executors.newScheduledThreadPool(1);
@@ -108,6 +118,11 @@ public class Server {
             TimeUnit.MINUTES);
     }
 
+    /**
+     * Carica la configurazione del server da file.
+     * @param filename percorso e nome del file di configurazione. 
+     * @return configurazione del server.
+     */
     private ServerConfig loadConfig(String filename) {
         try {
             System.out.printf("Loading configuration from %s\n", filename);
@@ -127,6 +142,12 @@ public class Server {
         }
     }
 
+    /**
+     * Carica il database del server da file.
+     * @param filename nome del file di database.
+     * @param config configurazione del server.
+     * @return database del server.
+     */
     private ServerState loadState(String filename, ServerConfig config) {
         Gson gson = new GsonBuilder()
                             .registerTypeAdapter(
@@ -148,6 +169,9 @@ public class Server {
         }
     }
 
+    /**
+     * Lancia il server CROSS.
+     */
     public void run() {
         startRegistrationService();
         schedulePersistence();
