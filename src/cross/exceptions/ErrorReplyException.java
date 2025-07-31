@@ -3,6 +3,10 @@ package cross.exceptions;
 import cross.replies.CommandReply;
 import cross.replies.ErrorReply;
 
+/**
+ * Una ErrorReplyException segnala che il client ha ricevuto dal server
+ * una risposta contenente un codice di errore.
+ */
 public class ErrorReplyException extends Exception {
         
     public ErrorReplyException(ErrorReply reply) {

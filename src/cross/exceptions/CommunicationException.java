@@ -1,5 +1,9 @@
 package cross.exceptions;
 
+/**
+ * Una CommunicationException segnala un problema relativo alla comunicazione
+ * tra client e server.
+ */
 public class CommunicationException extends Exception {
 
     public CommunicationException() {
