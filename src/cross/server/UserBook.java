@@ -76,9 +76,8 @@ public class UserBook {
             return false;
         }
 
-        // calcola lo hash della password e confrontala con lo hash nel database
-        HashedPassword incomingHash = hasher.hash(password, storedHash.getSalt());
-        if (!storedHash.equals(incomingHash)) {
+        // confronta la password con lo hash nel database
+        if (!hasher.compare(storedHash,password)) {
             return false;
         }
 
@@ -113,7 +112,7 @@ public class UserBook {
      * @param password nuova password.
      */
     private synchronized void setPassword(String username, String password) {
-        HashedPassword hash = hasher.hash(password, hasher.newSalt());
+        HashedPassword hash = hasher.hash(password);
         users.put(username, hash);
     }
 }
