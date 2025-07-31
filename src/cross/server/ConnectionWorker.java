@@ -33,6 +33,9 @@ public class ConnectionWorker implements Runnable {
 
         try (BufferedReader in = new BufferedReader(new InputStreamReader(client.getInputStream()))) {
             while (true) {
+                // TODO: messenger.receive usa BufferedReader.readLine che NON è interrompibile
+                // questo significa che, quando il threadpool si spegne, i worker non hanno modo
+                // di chiudere la connessione in maniera "graceful" (es. invia un messaggio di errore).
                 String request = messenger.receive();
                 System.out.printf("(%s) >> %s\n", task_id, request);
                 String reply = handler.handle(request);
