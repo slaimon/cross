@@ -12,6 +12,8 @@ public interface RegistrationInterface extends Remote {
 
     /**
      * Registrazione a CROSS. Lo username dell’utente deve essere univoco.
+     * @param username nome utente richiesto.
+     * @param password password.
      * @throws AuthenticationException se lo username è già in uso.
      * @return true sse la registrazione è andata a buon fine.
      */

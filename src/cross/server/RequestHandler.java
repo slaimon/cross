@@ -10,6 +10,11 @@ import cross.exceptions.AuthenticationException;
 import cross.replies.*;
 import cross.requests.*;
 
+/**
+ * Un RequestHandler si occupa di:
+ *      - deserializzare le stringhe che riceve in messaggi interpretabili
+ *      - eseguire le richieste che essi contengono
+ */
 public class RequestHandler {
     private UserBook users;
     private static Gson gson;
@@ -21,14 +26,28 @@ public class RequestHandler {
     private String username = null;
     private boolean mustQuit = false;
 
+    /**
+     * Crea un nuovo RequestHandler.
+     * Accetta in input il database su cui dovrà operare per soddisfare le richieste.
+     * @param database stato interno del server.
+     */
     public RequestHandler(ServerState database) {
         this.users = database.getUserBook();
     }
 
+    /**
+     * Chiama questo metodo dopo ogni chiamata a handle per sapere se è necessario chiudere la connessione.
+     * @return true sse l'ultima richiesta ricevuta richiede la disconnessione dal client.
+     */
     public boolean mustQuit() {
         return this.mustQuit;
     }
 
+    /**
+     * Interpreta ed esegue la richiesta. Restituisce la risposta corrispondente per il client.
+     * @param request richiesta da eseguire.
+     * @return stringa di risposta da inviare al client.
+     */
     public String handle(String request) {
         Request requestObject;
         try {
@@ -43,10 +62,20 @@ public class RequestHandler {
         return serialize(reply);
     }
 
+    /**
+     * Serializza il messaggio.
+     * @param message messaggio da serializzare.
+     * @return stringa Json che rappresenta il messaggio.
+     */
     private <T extends Message> String serialize(T message) {
         return gson.toJson(message);
     }
 
+    /**
+     * Evade una richiesta di login.
+     * @param request richiesta di login.
+     * @return risposta da inviare al server.
+     */
     private LoginReply login(LoginRequest request) {
         if (username != null)
             return new LoginReply("user already logged in");
@@ -60,6 +89,11 @@ public class RequestHandler {
         return new LoginReply("OK");
     }
 
+    /**
+     * Evade una richiesta di logout.
+     * @param request richiesta di logout.
+     * @return risposta da inviare al server.
+     */
     private LogoutReply logout(LogoutRequest request) {
         if (username == null)
             return new LogoutReply("user not logged in or generic error");
@@ -69,6 +103,11 @@ public class RequestHandler {
         return new LogoutReply("OK");
     }
 
+    /**
+     * Evade una richiesta di cambio password.
+     * @param request richiesta di cambio password.
+     * @return risposta da inviare al server.
+     */
     private UpdateCredentialsReply updateCredentials(UpdateCredentialsRequest request) {
         if (username != null)
             return new UpdateCredentialsReply("user currently logged in");
@@ -88,6 +127,11 @@ public class RequestHandler {
         }
     }
 
+    /**
+     * Esegue la richiesta e restituisce la risposta corrispondente per il client.
+     * @param request richiesta da eseguire.
+     * @return risposta da inviare al client.
+     */
     private Reply handleOperation(Request request) {
         if (request instanceof LoginRequest)
             return login((LoginRequest) request);
