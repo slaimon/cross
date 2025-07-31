@@ -21,7 +21,7 @@ public class UserBook {
      */
     public UserBook(ServerConfig config) {
         this.users = new ConcurrentHashMap<>();
-        this.hasher = new PasswordHasher(config.minSaltLength(), config.maxSaltLength());
+        this.hasher = new PasswordHasher(config.hashPasswords(), config.saltLength());
     }
     
     /**
@@ -31,7 +31,7 @@ public class UserBook {
      */
     public UserBook(Map<String, HashedPassword> users, ServerConfig config) {
         this.users = users;
-        this.hasher = new PasswordHasher(config.minSaltLength(), config.maxSaltLength());
+        this.hasher = new PasswordHasher(config.hashPasswords(), config.saltLength());
     }
 
     /**

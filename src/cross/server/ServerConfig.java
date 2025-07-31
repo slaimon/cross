@@ -13,8 +13,8 @@ public class ServerConfig {
     // user session config
     private int sessionTimeoutMinutes = 5;
     // security config
-    private int minSaltLength = 5;
-    private int maxSaltLength = 10;
+    private boolean hashPasswords = true; 
+    private int saltLength = 16;
     // server persistence config
     private int persistenceDelayMinutes = 1;
     private String databaseFile = "../database.json";
@@ -47,12 +47,12 @@ public class ServerConfig {
         return sessionTimeoutMinutes;
     }
 
-    public int minSaltLength() {
-        return minSaltLength;
+    public boolean hashPasswords() {
+        return hashPasswords;
     }
 
-    public int maxSaltLength() {
-        return maxSaltLength;
+    public int saltLength() {
+        return saltLength;
     }
 
     public int persistenceDelayMinutes() {
