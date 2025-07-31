@@ -8,6 +8,8 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
 
 import java.io.IOException;
@@ -59,16 +61,9 @@ public class Server {
         }
     }
 
-    public Server(String config_file) {
-        try {
-            this.config = Persistence.loadObject(config_file, ServerConfig.class);
-        } catch (IOException | JsonSyntaxException e) {
-            System.err.printf("WARNING: Failed to load configuration file %s\n", config_file);
-            System.err.println(e.getMessage());
-            System.err.println("Falling back to default settings");
-            this.config = new ServerConfig();
-        }
-        this.database = new ServerState(config);
+    public Server(String filename) {
+        this.config = loadConfig(filename);
+        this.database = loadState(config);
 
         // TODO: possibile semplificare questo costruttore? FixedThreadPool etc...
         // o forse meglio ancora usare un threadpool di dimensione variabile
@@ -101,6 +96,45 @@ public class Server {
             config.persistenceDelayMinutes(),
             config.persistenceDelayMinutes(),
             TimeUnit.MINUTES);
+    }
+
+    private ServerConfig loadConfig(String filename) {
+        try {
+            return Persistence.loadObject(filename, ServerConfig.class);
+        } catch (IOException | JsonSyntaxException e) {
+            System.err.printf("WARNING: Failed to load configuration file %s\n", filename);
+            System.err.println(e.getMessage());
+            System.err.println("Falling back to default settings");
+
+            ServerConfig config = new ServerConfig();
+            try {
+                Persistence.saveObject(filename, config);
+            } catch (IOException e1) {
+                System.err.printf("Failed to save default settings to file %s\n", filename);
+            }
+            return config;
+        }
+    }
+
+    private ServerState loadState(ServerConfig config) {
+        String filename = config.databaseFile();
+        Gson gson = new GsonBuilder()
+                            .registerTypeAdapter(
+                                UserBook.class,
+                                new UserBookDeserializer(config))
+                            .create();
+        try {
+            return Persistence.loadObject(
+                            filename,
+                            ServerState.class,
+                            gson);
+        } catch (IOException | JsonSyntaxException e) {
+            System.err.printf("WARNING: Failed to load database file %s\n", filename);
+            System.err.println(e.getMessage());
+            System.err.println("Creating an empty database");
+
+            return new ServerState(config);
+        }
     }
 
     public void run() {
