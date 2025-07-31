@@ -100,6 +100,7 @@ public class Server {
 
     private ServerConfig loadConfig(String filename) {
         try {
+            System.out.printf("Loading configuration from %s\n", filename);
             return Persistence.loadObject(filename, ServerConfig.class);
         } catch (IOException | JsonSyntaxException e) {
             System.err.printf("WARNING: Failed to load configuration file %s\n", filename);
@@ -124,6 +125,7 @@ public class Server {
                                 new UserBookDeserializer(config))
                             .create();
         try {
+            System.out.printf("Loading database from %s\n", filename);
             return Persistence.loadObject(
                             filename,
                             ServerState.class,
