@@ -19,32 +19,51 @@ public final class Persistence {
     // il motivo è che Java non permette classi statiche top-level.
     private Persistence() {}
 
+    public static <T> T loadObject(String filename, Class<T> classOfT, Gson gson)
+        throws IOException
+    {
+        try (JsonReader reader = new JsonReader(new FileReader(filename))) {
+            return gson.fromJson(reader, classOfT);
+        }
+    }
+
     public static <T> T loadObject(String filename, Class<T> classOfT, TypeAdapter<T> adapter)
         throws  IOException,
                 JsonSyntaxException
     {
         Gson gson = new GsonBuilder().registerTypeAdapter(classOfT, adapter).create();
-        try (JsonReader reader = new JsonReader(new FileReader(filename))) {
-            return gson.fromJson(reader, classOfT);
-        }
+        return loadObject(filename, classOfT, gson);
     }
 
     public static <T> T loadObject(String filename, Class<T> classOfT) 
         throws  IOException,
                 JsonSyntaxException
     {
-        Gson gson = new Gson();
-        try (JsonReader reader = new JsonReader(new FileReader(filename))) {
-            return gson.fromJson(reader, classOfT);
+        return loadObject(filename, classOfT, new Gson());
+    }
+
+    public static void saveObject(String filename, Object object, Gson gson)
+        throws IOException
+    {
+        try (Writer writer = new FileWriter(filename)) {
+            gson.toJson(object, writer);
         }
+    }
+
+    public static <T> void saveObject(String filename, T object, Class<T> classOfT, TypeAdapter<T> adapter)
+        throws IOException
+    {
+        Gson gson = new GsonBuilder()
+                            .setPrettyPrinting()
+                            .registerTypeAdapter(classOfT, adapter)
+                            .create();
+        saveObject(filename, object, gson);
     }
 
     public static void saveObject(String filename, Object object)
         throws IOException
     {
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
-        try (Writer writer = new FileWriter(filename)) {
-            gson.toJson(object, writer);
-        }
+        saveObject(filename, object, gson);
     }
 }
