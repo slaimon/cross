@@ -77,7 +77,7 @@ public class UserBook {
         }
 
         // confronta la password con lo hash nel database
-        if (!hasher.compare(storedHash,password)) {
+        if (!hasher.validate(storedHash,password)) {
             return false;
         }
 

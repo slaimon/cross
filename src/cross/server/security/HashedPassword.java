@@ -1,7 +1,7 @@
 package cross.server.security;
 
 /**
- * Rappresenta i dati di una password offuscata tramite hashing
+ * Rappresenta i dati di una password offuscata tramite hashing.
  */
 public class HashedPassword {
     private String hash;
