@@ -35,6 +35,14 @@ public class UserBook {
     }
 
     /**
+     * Restituisce la mappa di hash che descrive questo UserBook.
+     * @return mappa da username a hash.
+     */
+    public Map<String, HashedPassword> getData() {
+        return users;
+    }
+
+    /**
      * Controlla se l'utente è registrato in questo UserBook.
      * @param username nome utente da verificare.
      * @return true sse l'utente è già registrato.
