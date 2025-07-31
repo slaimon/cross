@@ -19,6 +19,7 @@ public class RegistrationService implements RegistrationInterface {
                 AuthenticationException
     {
         users.createUser(username, password);
+        System.out.println("New user registered: " + username);
         return true;
     }
 }
