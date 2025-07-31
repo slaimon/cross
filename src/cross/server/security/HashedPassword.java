@@ -1,4 +1,4 @@
-package cross.server;
+package cross.server.security;
 
 public class HashedPassword {
     private String hash;

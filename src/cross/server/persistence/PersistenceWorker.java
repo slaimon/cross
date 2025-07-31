@@ -1,8 +1,10 @@
-package cross.server;
+package cross.server.persistence;
 
 import java.io.IOException;
 
 import cross.Persistence;
+import cross.server.ServerConfig;
+import cross.server.ServerState;
 
 public class PersistenceWorker implements Runnable {
     private ServerState database;

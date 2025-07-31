@@ -22,6 +22,8 @@ import java.rmi.registry.Registry;
 import java.rmi.server.*;
 
 import cross.exceptions.CommunicationException;
+import cross.server.persistence.PersistenceWorker;
+import cross.server.persistence.UserBookDeserializer;
 import cross.RegistrationInterface;
 import cross.RegistrationService;
 import cross.Persistence;

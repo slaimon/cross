@@ -1,4 +1,4 @@
-package cross.server;
+package cross.server.persistence;
 
 import java.lang.reflect.Type;
 import java.util.Map;
@@ -9,6 +9,10 @@ import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
+
+import cross.server.ServerConfig;
+import cross.server.UserBook;
+import cross.server.security.HashedPassword;
 
 public class UserBookDeserializer implements JsonDeserializer<UserBook> {
     private final ServerConfig config;

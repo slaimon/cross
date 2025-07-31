@@ -4,6 +4,8 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import cross.exceptions.AuthenticationException;
+import cross.server.security.HashedPassword;
+import cross.server.security.PasswordHasher;
 
 /**
  * UserBook rappresenta un elenco di utenti e delle loro password.

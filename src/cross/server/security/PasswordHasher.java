@@ -1,4 +1,4 @@
-package cross.server;
+package cross.server.security;
 
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
