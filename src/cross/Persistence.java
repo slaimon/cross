@@ -8,6 +8,7 @@ import java.io.Writer;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
+import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
 
 public final class Persistence {
@@ -18,7 +19,16 @@ public final class Persistence {
     // il motivo è che Java non permette classi statiche top-level.
     private Persistence() {}
 
-    public static <T> T load(String filename, Class<T> classOfT) 
+    public static <T> T loadObject(String filename, Class<T> classOfT, TypeAdapter<T> adapter)
+        throws  IOException,
+                JsonSyntaxException
+    {
+        Gson gson = new GsonBuilder().registerTypeAdapter(classOfT, adapter).create();
+        try (JsonReader reader = new JsonReader(new FileReader(filename))) {
+            return gson.fromJson(reader, classOfT);
+        }
+    }
+
     public static <T> T loadObject(String filename, Class<T> classOfT) 
         throws  IOException,
                 JsonSyntaxException
