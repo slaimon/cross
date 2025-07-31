@@ -10,36 +10,24 @@ import cross.exceptions.*;
 import cross.requests.*;
 import cross.replies.*;
 
+/**
+ * Un CommandHandler offre metodi per inviare richieste al server di CROSS.
+ * Riceve comandi dal client e li traduce in richieste; inoltra le richieste
+ * al server e si pone in attesa di risposta; infine interpreta tale risposta
+ * e comunica al client l'esito dell'operazione.
+ */
 public class CommandHandler {
     private boolean isLoggedIn = false;
     private Gson gson;
     private ClientMessenger messenger;
 
-    private <T extends Reply> T deserialize(String reply, Class<T> replyClass) {
-        System.out.printf("Received from server: %s\n", reply);
-        return gson.fromJson(reply, replyClass);
-    }
-
-    private void sendRequest(Request request) {
-        messenger.send(gson.toJson(request));
-    }
-
-    private <T extends CommandReply> void awaitCommandReply(Class<T> replyClass)
-        throws  CommunicationException,
-                ErrorReplyException
-    {
-        try {
-            CommandReply reply = deserialize(messenger.receive(), replyClass);
-            if(reply.getResponseCode() != CommandReply.OK) {
-                throw new ErrorReplyException(reply);
-            }
-        } catch (IOException e) {
-            throw new CommunicationException(e.getMessage());
-        } catch (JsonSyntaxException e) {
-            throw new CommunicationException("Failed to parse the server's response");
-        }
-    }
-
+    /**
+     * Crea un nuovo CommandHandler pronto a comunicare verso un server specificato.
+     * @param name nome dell'host.
+     * @param port welcome port dell'host.
+     * @param registrationServiceName nome del servizio di registrazione a CROSS.
+     * @param registryPort porta da cui è accessibile il registro dei servizi remoti.
+     */
     public CommandHandler(String name, int port, String registrationServiceName, int registryPort) {
         gson = new Gson();
         try {
@@ -51,7 +39,7 @@ public class CommandHandler {
     }
 
     /**
-     * Restituisce true sse l'utente è loggato.
+     * @return true sse l'utente è loggato.
      */
     public boolean isLoggedIn() {
         return isLoggedIn;
@@ -60,8 +48,8 @@ public class CommandHandler {
     /**
      * Registra un nuovo utente a CROSS.
      * 
-     * @param username
-     * @param password
+     * @param username nome utente richiesto.
+     * @param password password.
      * @throws AuthenticationException se il nome utente richiesto non è disponibile.
      * @throws CommunicationException se c'è stato un errore di comunicazione con il server.
      */
@@ -156,5 +144,45 @@ public class CommandHandler {
 
         messenger.disconnect();
         isLoggedIn = false;
+    }
+
+    /**
+     * Deserializza la stringa interpretandola come un tipo di risposta.
+     * @param reply stringa di risposta.
+     * @param replyClass classe specifica della risposta. 
+     * @return oggetto risposta.
+     */
+    private <T extends Reply> T deserialize(String reply, Class<T> replyClass) {
+        System.out.printf("Received from server: %s\n", reply);
+        return gson.fromJson(reply, replyClass);
+    }
+
+    /**
+     * Invia un oggetto richiesta al server.
+     * @param request richiesta da inviare.
+     */
+    private void sendRequest(Request request) {
+        messenger.send(gson.toJson(request));
+    }
+
+    /**
+     * Blocca il thread in attesa di una risposta di tipo CommandReply.
+     * @param replyClass classe specifica della risposta attesa.
+     * @return oggetto risposta.
+     */
+    private <T extends CommandReply> void awaitCommandReply(Class<T> replyClass)
+        throws  CommunicationException,
+                ErrorReplyException
+    {
+        try {
+            CommandReply reply = deserialize(messenger.receive(), replyClass);
+            if(reply.getResponseCode() != CommandReply.OK) {
+                throw new ErrorReplyException(reply);
+            }
+        } catch (IOException e) {
+            throw new CommunicationException(e.getMessage());
+        } catch (JsonSyntaxException e) {
+            throw new CommunicationException("Failed to parse the server's response");
+        }
     }
 }
