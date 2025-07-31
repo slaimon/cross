@@ -33,11 +33,9 @@ public class PasswordHasher {
 
     public HashedPassword hash(String password, String salt) {
         if (salt.length() == 0) {
-            // se il salt è una stringa vuota, allora la password è in chiaro
+            // se il salt è una stringa vuota, allora la password va lasciata in chiaro
             return new HashedPassword(password, "");
         }
-        if (!active)
-            return new HashedPassword(password, "");
         
         return new HashedPassword(
             Hashing.sha256()
