@@ -14,9 +14,16 @@ import cross.server.ServerConfig;
 import cross.server.UserBook;
 import cross.server.security.HashedPassword;
 
+/**
+ * Adattatore per la deserializzazione di uno UserBook.
+ */
 public class UserBookDeserializer implements JsonDeserializer<UserBook> {
     private final ServerConfig config;
 
+    /**
+     * Crea un adattatore per istanziare uno UserBook serializzato usando la configurazione data.
+     * @param config configurazione da usare per il nuovo UserBook.
+     */
     public UserBookDeserializer(ServerConfig config) {
         this.config = config;
     }

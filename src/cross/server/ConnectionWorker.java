@@ -8,12 +8,22 @@ import java.net.Socket;
 import cross.Messenger;
 import cross.exceptions.CommunicationException;
 
+/**
+ * Un ConnectionWorker si occupa di gestire la connessione con un Client.
+ * Opera in un semplice ciclo: ricevi richiesta, elabora, invia risponsta.
+ */
 public class ConnectionWorker implements Runnable {
     private Socket client;
     private Messenger messenger;
     private RequestHandler handler;
     private String task_id;
     
+    /**
+     * Crea un nuovo ConnectionWorker per servire il client.
+     * @param client socket su cui il Client è connesso.
+     * @param database stato interno del server.
+     * @throws CommunicationException se c'è un errore nella lettura del socket.
+     */
     public ConnectionWorker(Socket client, ServerState database) 
         throws CommunicationException
     {
