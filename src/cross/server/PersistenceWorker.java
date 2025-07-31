@@ -16,7 +16,7 @@ public class PersistenceWorker implements Runnable {
     public void run() {
         System.out.printf("Saving server database to %s...\n", config.databaseFile());
         try {
-            Persistence.save(config.databaseFile(), database);
+            Persistence.saveObject(config.databaseFile(), database);
         } catch (IOException e) {
             System.err.printf("WARNING: Failed to save database to file %s\n", config.databaseFile());
             System.err.println(e.getMessage());

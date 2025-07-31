@@ -36,7 +36,7 @@ public class Server {
         }
         clientHandlerPool.shutdownNow();
         try {
-            Persistence.save(config.databaseFile(), database);
+            Persistence.saveObject(config.databaseFile(), database);
         } catch (IOException e) {
             System.err.printf("Failed to save the database to %s\n", config.databaseFile());
             System.err.println(e.getMessage());
@@ -61,7 +61,7 @@ public class Server {
 
     public Server(String config_file) {
         try {
-            this.config = Persistence.load(config_file, ServerConfig.class);
+            this.config = Persistence.loadObject(config_file, ServerConfig.class);
         } catch (IOException | JsonSyntaxException e) {
             System.err.printf("WARNING: Failed to load configuration file %s\n", config_file);
             System.err.println(e.getMessage());

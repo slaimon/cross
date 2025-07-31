@@ -19,6 +19,7 @@ public final class Persistence {
     private Persistence() {}
 
     public static <T> T load(String filename, Class<T> classOfT) 
+    public static <T> T loadObject(String filename, Class<T> classOfT) 
         throws  IOException,
                 JsonSyntaxException
     {
@@ -28,7 +29,7 @@ public final class Persistence {
         }
     }
 
-    public static void save(String filename, Object object)
+    public static void saveObject(String filename, Object object)
         throws IOException
     {
         Gson gson = new GsonBuilder().setPrettyPrinting().create();
