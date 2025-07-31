@@ -11,6 +11,10 @@ import com.google.gson.JsonSyntaxException;
 import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
 
+/**
+ * Classe statica a cui è delegato l'accesso ai file.
+ * Offre metodi per caricare oggetti da file .json oppure salvarli.
+ */
 public final class Persistence {
 
     // Questa classe non deve essere istanziata.
@@ -19,6 +23,14 @@ public final class Persistence {
     // il motivo è che Java non permette classi statiche top-level.
     private Persistence() {}
 
+    /**
+     * Carica un oggetto da file.
+     * @param filename nome del file.
+     * @param classOfT classe dell'oggetto da caricare.
+     * @param gson dispositivo Gson da utilizzare.
+     * @return l'oggetto caricato.
+     * @throws IOException se ci sono errori nella lettura da file.
+     */
     public static <T> T loadObject(String filename, Class<T> classOfT, Gson gson)
         throws IOException
     {
@@ -27,6 +39,14 @@ public final class Persistence {
         }
     }
 
+    /**
+     * Carica un oggetto da file.
+     * @param filename nome del file.
+     * @param classOfT classe dell'oggetto da caricare.
+     * @param adapter adattatore da utilizzare per la classe.
+     * @return l'oggetto caricato.
+     * @throws IOException se ci sono errori nella lettura da file.
+     */
     public static <T> T loadObject(String filename, Class<T> classOfT, TypeAdapter<T> adapter)
         throws  IOException,
                 JsonSyntaxException
@@ -35,6 +55,13 @@ public final class Persistence {
         return loadObject(filename, classOfT, gson);
     }
 
+    /**
+     * Carica un oggetto da file.
+     * @param filename nome del file.
+     * @param classOfT classe dell'oggetto da caricare.
+     * @return l'oggetto caricato.
+     * @throws IOException se ci sono errori nella lettura da file.
+     */
     public static <T> T loadObject(String filename, Class<T> classOfT) 
         throws  IOException,
                 JsonSyntaxException
@@ -42,6 +69,13 @@ public final class Persistence {
         return loadObject(filename, classOfT, new Gson());
     }
 
+    /**
+     * Serializza un oggetto su file.
+     * @param filename nome del file.
+     * @param object oggetto da serializzare.
+     * @param gson dispositivo Gson da utilizzare.
+     * @throws IOException se ci sono errori nella scrittura del file.
+     */
     public static void saveObject(String filename, Object object, Gson gson)
         throws IOException
     {
@@ -50,6 +84,14 @@ public final class Persistence {
         }
     }
 
+    /**
+     * Serializza un oggetto su file.
+     * @param filename nome del file.
+     * @param object oggetto da serializzare.
+     * @param classOfT classe dell'oggetto.
+     * @param adapter adattatore da utilizzare per la classe.
+     * @throws IOException se ci sono errori nella scrittura del file.
+     */
     public static <T> void saveObject(String filename, T object, Class<T> classOfT, TypeAdapter<T> adapter)
         throws IOException
     {
@@ -60,6 +102,12 @@ public final class Persistence {
         saveObject(filename, object, gson);
     }
 
+    /**
+     * Serializza un oggetto su file.
+     * @param filename nome del file.
+     * @param object oggetto da serializzare.
+     * @throws IOException se ci sono errori nella scrittura del file.
+     */
     public static void saveObject(String filename, Object object)
         throws IOException
     {
