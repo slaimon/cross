@@ -13,6 +13,11 @@ import cross.RegistrationInterface;
 import cross.exceptions.CommunicationException;
 
 public class TesterMain {
+    private static String username = "slaimon";
+    private static String old_password = "password temporanea";
+    private static String new_password = "pippo";
+    private static String hostname = "localhost";
+    private static int port = 666;
 
     private static RegistrationInterface connectToRegistrationService(String serviceName, int registryPort)
         throws CommunicationException
@@ -28,30 +33,33 @@ public class TesterMain {
         return server;
     }
     public static void main (String[] args) {
-        String request = 
-        "{\"values\":{\"username\":\"slaimon\",\"old_password\":\"ciao\",\"new_password\":\"pippo\"},\"operation\":\"updateCredentials\"}";
+        String request_update = 
+            "{\"values\":{\"username\":\"" + username +
+            "\",\"old_password\":\"" + old_password +
+            "\",\"new_password\":\"" + new_password +
+            "\"},\"operation\":\"updateCredentials\"}";
+        String request_login =
+            "{\"values\":{\"username\":\"" + username +
+            "\",\"password\":\"" + new_password +
+            "\"},\"operation\":\"login\"}";
         RegistrationInterface server = null;
-        String name = "localhost";
-        int port = 666;
 
         try {
             server = connectToRegistrationService("RMICross", 12120);
         } catch (CommunicationException e) {
             e.printStackTrace();
-            System.exit(1);
+            System.exit(-1);
         }
 
         try {
-            server.register("slaimon", "ciao");
+            server.register(username, old_password);
+            System.out.println("User registered");
         } catch (Exception e) {
-            e.printStackTrace();
-            System.exit(2);
+            System.err.printf("Registration failed: %s\n", e.getMessage());
         }
 
-        System.out.println("User registered");
-
         try (
-            Socket socket = new Socket(InetAddress.getByName(name), port);
+            Socket socket = new Socket(InetAddress.getByName(hostname), port);
             PrintWriter writer = new PrintWriter
             (new BufferedWriter
                 (new OutputStreamWriter(socket.getOutputStream(), "UTF-8")),true
@@ -59,14 +67,29 @@ public class TesterMain {
             BufferedReader reader = new BufferedReader
                 (new InputStreamReader(socket.getInputStream()));
         ){
-            writer.println(request);
-            System.out.println("Request sent");
+            writer.println(request_update);
+            System.out.println("Password update request sent");
             String reply = reader.readLine();
             System.out.println(reply);
         } catch (IOException e) {
-            e.printStackTrace();
-            System.exit(3);
+            System.err.printf("Password update failed: %s\n", e.getMessage());
         }
 
+        try(
+            Socket socket = new Socket(InetAddress.getByName(hostname), port);
+            PrintWriter writer = new PrintWriter
+            (new BufferedWriter
+                (new OutputStreamWriter(socket.getOutputStream(), "UTF-8")),true
+            );
+            BufferedReader reader = new BufferedReader
+                (new InputStreamReader(socket.getInputStream()));
+        ){
+            writer.println(request_login);
+            System.out.println("Login request sent");
+            String reply = reader.readLine();
+            System.out.println(reply);
+        } catch (IOException e) {
+            System.err.printf("Login failed: %s\n", e.getMessage());
+        }
     }
 }
