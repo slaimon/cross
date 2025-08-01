@@ -1,4 +1,4 @@
-package cross.requests;
+package cross.comm.requests;
 
 public class UpdateCredentialsRequest extends Request {
     class UpdateCredentialsParams extends RequestParams {

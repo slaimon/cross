@@ -1,3 +1,3 @@
-package cross;
+package cross.comm;
 
 public interface Message {}

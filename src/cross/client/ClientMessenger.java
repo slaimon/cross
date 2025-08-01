@@ -3,7 +3,7 @@ package cross.client;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
-import cross.Messenger;
+import cross.comm.Messenger;
 import cross.RegistrationInterface;
 import cross.exceptions.CommunicationException;
 

@@ -1,4 +1,4 @@
-package cross.replies;
+package cross.comm.replies;
 
 public class ErrorReply implements Reply {
     private String errorMessage;

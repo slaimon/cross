@@ -1,4 +1,4 @@
-package cross.requests;
+package cross.comm.requests;
 
 public class LoginRequest extends Request {
     class LoginParams extends RequestParams {

@@ -1,7 +1,7 @@
 package cross.exceptions;
 
-import cross.replies.CommandReply;
-import cross.replies.ErrorReply;
+import cross.comm.replies.CommandReply;
+import cross.comm.replies.ErrorReply;
 
 /**
  * Una ErrorReplyException segnala che il client ha ricevuto dal server

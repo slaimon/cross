@@ -1,4 +1,4 @@
-package cross.requests;
+package cross.comm.requests;
 
 public enum RequestType {
 	register,

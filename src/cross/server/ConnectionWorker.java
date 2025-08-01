@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.Socket;
 
-import cross.Messenger;
+import cross.comm.Messenger;
 import cross.exceptions.CommunicationException;
 
 /**

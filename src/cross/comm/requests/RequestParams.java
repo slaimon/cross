@@ -1,3 +1,3 @@
-package cross.requests;
+package cross.comm.requests;
 
 public class RequestParams {}

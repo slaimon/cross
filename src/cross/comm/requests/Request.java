@@ -1,6 +1,6 @@
-package cross.requests;
+package cross.comm.requests;
 
-import cross.Message;
+import cross.comm.Message;
 
 public class Request implements Message {
 	protected RequestType operation;

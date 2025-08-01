@@ -5,10 +5,10 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
 
-import cross.Message;
 import cross.exceptions.AuthenticationException;
-import cross.replies.*;
-import cross.requests.*;
+import cross.comm.Message;
+import cross.comm.replies.*;
+import cross.comm.requests.*;
 
 /**
  * Un RequestHandler si occupa di:

@@ -7,8 +7,8 @@ import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 
 import cross.exceptions.*;
-import cross.requests.*;
-import cross.replies.*;
+import cross.comm.requests.*;
+import cross.comm.replies.*;
 
 /**
  * Un CommandHandler offre metodi per inviare richieste al server di CROSS.
