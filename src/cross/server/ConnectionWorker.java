@@ -10,7 +10,7 @@ import cross.exceptions.CommunicationException;
 
 /**
  * Un ConnectionWorker si occupa di gestire la connessione con un Client.
- * Opera in un semplice ciclo: ricevi richiesta, elabora, invia risponsta.
+ * Opera in un semplice ciclo: ricevi richiesta, elabora, invia risposta.
  */
 public class ConnectionWorker implements Runnable {
     private Socket client;

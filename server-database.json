@@ -4,6 +4,10 @@
       "slaimon": {
         "hash": "pippo",
         "salt": ""
+      },
+      "tizio": {
+        "hash": "nuovapwd",
+        "salt": ""
       }
     }
   }
