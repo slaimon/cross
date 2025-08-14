@@ -1,0 +1,37 @@
+package cross.server.orderbook;
+
+public abstract class Transaction {
+   protected int id;
+   protected OrderType orderType;
+   protected OrderSide side;
+   protected int size;
+   protected int price;
+
+    public int getId() {
+        return id;
+    }
+    
+    public boolean isAsk() {
+        return side == OrderSide.ask;
+    }
+
+    public boolean isBid() {
+        return side == OrderSide.bid;
+    }
+
+    public OrderSide getSide() {
+        return side;
+    }
+
+    public OrderType getType() {
+        return orderType;
+    }
+
+    public int getSize() {
+        return size;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+}
