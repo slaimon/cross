@@ -13,7 +13,10 @@ public class RequestDeserializer implements JsonDeserializer<Request> {
     private final Map<RequestType, Class<? extends Request>> typeMap = Map.of(
         RequestType.login, LoginRequest.class,
         RequestType.logout, LogoutRequest.class,
-        RequestType.updateCredentials, UpdateCredentialsRequest.class
+        RequestType.updateCredentials, UpdateCredentialsRequest.class,
+        RequestType.insertLimitOrder, LimitOrderRequest.class,
+        RequestType.insertMarketOrder, MarketOrderRequest.class,
+        RequestType.insertStopOrder, StopOrderRequest.class
     );
 
     @Override
