@@ -1,37 +1,16 @@
 package cross.server.orderbook;
 
-import java.util.Queue;
-import java.util.concurrent.ConcurrentLinkedQueue;
+import cross.server.orderbook.transactions.Order;
 
-public class LimitLevel {
-    private Queue<Order> orders;
-    private int price;
-    private int size;
-
+public class LimitLevel extends PriceLevel {
     public LimitLevel(Order order) {
-        this.price = order.getPrice();
-        this.size = order.getSize();
-        this.orders = new ConcurrentLinkedQueue<>();
-        orders.add(order);
+        super(order);
     }
 
-    public void place(Order order) {
-        synchronized (this) {
-            orders.add(order);
-            price += order.getPrice();
-            size += order.getSize();
-        }
-    }
-
-    public int getPrice() {
-        return price;
-    }
-
-    public int getSize() {
-        return size;
-    }
-
-    public synchronized int getVolume() {
-        return size * price;
+    public synchronized void setTopOrderSize(int newSize) {
+        Order topOrder = orders.peek();
+        this.size -= topOrder.getSize();
+        topOrder.setSize(newSize);
+        this.size += newSize;
     }
 }
