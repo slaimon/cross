@@ -6,6 +6,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
 
 import cross.exceptions.AuthenticationException;
+import cross.server.orderbook.OrderBook;
 import cross.comm.Message;
 import cross.comm.replies.*;
 import cross.comm.requests.*;
@@ -17,6 +18,8 @@ import cross.comm.requests.*;
  */
 public class RequestHandler {
     private UserBook users;
+    private OrderBook orderbook;
+    
     private static Gson gson;
     static {
         gson = new GsonBuilder()
@@ -33,6 +36,7 @@ public class RequestHandler {
      */
     public RequestHandler(ServerState database) {
         this.users = database.getUserBook();
+        this.orderbook = database.getOrderBook();
     }
 
     /**
