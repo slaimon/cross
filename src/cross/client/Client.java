@@ -32,6 +32,7 @@ public class Client {
 
     private static void printUsage() {
         System.out.print("""
+        update <username> <current_password> <new_password> : update credentials
         register <username> <password> : register with new credentials
         login <username> <password> : log in using your credentials
         logout : log out
@@ -92,7 +93,7 @@ public class Client {
 
                 System.out.println("Successfully logged in!");
             }
-            case "updateCredentials" -> {
+            case "update" -> {
                 checkArguments(tokens, 3);
 
                 try {
