@@ -12,7 +12,7 @@ import java.rmi.registry.Registry;
 import cross.RegistrationInterface;
 import cross.exceptions.CommunicationException;
 
-public class TesterMain {
+public class ServerTestMain {
     private static String username = "slaimon";
     private static String old_password = "password temporanea";
     private static String new_password = "pippo";
