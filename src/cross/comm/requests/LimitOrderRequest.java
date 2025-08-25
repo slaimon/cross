@@ -22,7 +22,7 @@ public class LimitOrderRequest extends Request {
         return this.values.price;
     }
 
-    public static OrderType getType() {
+    public OrderType getType() {
         return OrderType.limit;
     }
 }

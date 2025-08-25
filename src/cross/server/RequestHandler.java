@@ -6,6 +6,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
 
 import cross.exceptions.AuthenticationException;
+import cross.exceptions.EmptyOrderBookException;
 import cross.server.orderbook.OrderBook;
 import cross.comm.Message;
 import cross.comm.replies.*;
@@ -78,7 +79,7 @@ public class RequestHandler {
     /**
      * Evade una richiesta di login.
      * @param request richiesta di login.
-     * @return risposta da inviare al server.
+     * @return risposta da inviare al client.
      */
     private LoginReply login(LoginRequest request) {
         if (username != null)
@@ -96,7 +97,7 @@ public class RequestHandler {
     /**
      * Evade una richiesta di logout.
      * @param request richiesta di logout.
-     * @return risposta da inviare al server.
+     * @return risposta da inviare al client.
      */
     private LogoutReply logout(LogoutRequest request) {
         if (username == null)
@@ -110,13 +111,13 @@ public class RequestHandler {
     /**
      * Evade una richiesta di cambio password.
      * @param request richiesta di cambio password.
-     * @return risposta da inviare al server.
+     * @return risposta da inviare al client.
      */
     private UpdateCredentialsReply updateCredentials(UpdateCredentialsRequest request) {
         if (username != null)
             return new UpdateCredentialsReply("user currently logged in");
         
-        this.mustQuit = true; // esci sempre (richiesta a connessione effimera)
+        this.mustQuit = true; // esci sempre (questo tipo di richiesta usa una connessione effimera)
         
         if (request.getOldPassword().equals(request.getNewPassword()))
             return new UpdateCredentialsReply("new password equal to old password");
@@ -132,6 +133,32 @@ public class RequestHandler {
     }
 
     /**
+     * Piazza un nuovo Limit Order in accordo con la richiesta in input.
+     * @param request richiesta di piazzamento limit order.
+     * @return risposta da inviare al client.
+     */
+    private OrderReply placeLimitOrder(LimitOrderRequest request) {
+        if (username == null) {
+            return new OrderReply(-1);
+        }
+
+        int orderId = -1;
+        try {
+            orderId = orderbook.placeOrder(
+                username,
+                request.getSide(),
+                request.getType(),
+                request.getSize(),
+                request.getSize()
+            );
+        } catch (EmptyOrderBookException e) {
+            return new OrderReply(-1);
+        }
+
+        return new OrderReply(orderId);
+    }
+
+    /**
      * Esegue la richiesta e restituisce la risposta corrispondente per il client.
      * @param request richiesta da eseguire.
      * @return risposta da inviare al client.
@@ -143,6 +170,8 @@ public class RequestHandler {
             return logout((LogoutRequest) request);
         if (request instanceof UpdateCredentialsRequest)
             return updateCredentials((UpdateCredentialsRequest) request);
+        if (request instanceof LimitOrderRequest)
+            return placeLimitOrder((LimitOrderRequest) request);
         
         String operation = request.getRequestType().toString();
         return new ErrorReply("Unimplemented operation \"" + operation + "\"");
