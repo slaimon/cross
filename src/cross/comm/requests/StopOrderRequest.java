@@ -2,12 +2,13 @@ package cross.comm.requests;
 
 import cross.server.orderbook.transactions.*;
 
-public class StopOrderRequest extends Request {
-    private OrderParams values;
+public class StopOrderRequest extends OrderRequest {
+    private LimitOrderParams values;
     
     public StopOrderRequest(OrderSide side, int size, int price) {
+        super(side, price);
+        this.values = new LimitOrderParams(side, size, price);
         this.operation = RequestType.insertStopOrder;
-        this.values = new OrderParams(side, size, price);
     }
 
     public OrderSide getSide() {
@@ -22,7 +23,7 @@ public class StopOrderRequest extends Request {
         return this.values.price;
     }
 
-    public static OrderType getType() {
+    public OrderType getType() {
         return OrderType.stop;
     }
 }

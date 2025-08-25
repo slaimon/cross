@@ -2,12 +2,12 @@ package cross.comm.requests;
 
 import cross.server.orderbook.transactions.*;
 
-public class MarketOrderRequest extends Request {
-    private MarketOrderParams values;
+public class MarketOrderRequest extends OrderRequest {
+    private OrderParams values;
     
     public MarketOrderRequest(OrderSide side, int size) {
+        super(side, size);
         this.operation = RequestType.insertMarketOrder;
-        this.values = new MarketOrderParams(side, size);
     }
 
     public OrderSide getSide() {
@@ -18,7 +18,11 @@ public class MarketOrderRequest extends Request {
         return this.values.size;
     }
 
-    public static OrderType getType() {
+    public int getPrice() {
+        return -1;
+    }
+
+    public OrderType getType() {
         return OrderType.market;
     }
 }

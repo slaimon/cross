@@ -2,12 +2,11 @@ package cross.comm.requests;
 
 import cross.server.orderbook.transactions.*;
 
-public class LimitOrderRequest extends Request {
-    private OrderParams values;
-    
+public class LimitOrderRequest extends OrderRequest {
     public LimitOrderRequest(OrderSide side, int size, int price) {
+        super(side, size);
+        this.values = new LimitOrderParams(side, size, price);
         this.operation = RequestType.insertLimitOrder;
-        this.values = new OrderParams(side, size, price);
     }
 
     public OrderSide getSide() {
