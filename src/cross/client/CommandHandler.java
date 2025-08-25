@@ -146,6 +146,19 @@ public class CommandHandler {
         isLoggedIn = false;
     }
 
+    public int order(boolean isStop, String side, String size, String price) {
+        /* I comandi possono essere in queste forme:
+         * - order [STRING "buy"/"sell"] [INT size] [INT price/STRING "Market"]
+         * - stop [STRING "buy"/"sell"] [INT size] [INT stop_price]
+         * Vorrei che ci fosse anche un po' di tolleranza per es. invece di "buy"
+         * va bene anche Buy, BUY, bid, etc.
+         * Quindi mi serve un metodo String -> OrderSide
+         * Gli enum possono avere metodi?
+         * 
+         * 
+         */
+    }
+
     /**
      * Deserializza la stringa interpretandola come un tipo di risposta.
      * @param reply stringa di risposta.
