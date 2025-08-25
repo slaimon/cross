@@ -117,6 +117,21 @@ public class Client {
 
                 System.out.println("Succesfully registered - you can now log in");
             }
+            case "order", "stop" -> {
+                checkArguments(tokens, 3);
+
+                int orderId = -1;
+                try {
+                    orderId = this.commandHandler.order(
+                        tokens[0].equals("stop"),   // isStop
+                        tokens[1], tokens[2], tokens[3]);
+                } catch (Exception e) {
+                    System.err.printf("Error: %s\n", e.getMessage());
+                    return;
+                }
+
+                System.out.printf("Order placed! Your order's ID: %d", orderId);
+            }
             case "logout" -> {
                 logout();
             }
