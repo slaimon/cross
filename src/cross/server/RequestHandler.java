@@ -133,11 +133,11 @@ public class RequestHandler {
     }
 
     /**
-     * Piazza un nuovo Limit Order in accordo con la richiesta in input.
-     * @param request richiesta di piazzamento limit order.
+     * Piazza un nuovo ordine finanziario in accordo con la richiesta in input.
+     * @param request richiesta di piazzamento di un ordine.
      * @return risposta da inviare al client.
      */
-    private OrderReply placeLimitOrder(LimitOrderRequest request) {
+    private OrderReply placeOrder(OrderRequest request) {
         if (username == null) {
             return new OrderReply(-1);
         }
@@ -170,8 +170,8 @@ public class RequestHandler {
             return logout((LogoutRequest) request);
         if (request instanceof UpdateCredentialsRequest)
             return updateCredentials((UpdateCredentialsRequest) request);
-        if (request instanceof LimitOrderRequest)
-            return placeLimitOrder((LimitOrderRequest) request);
+        if (request instanceof OrderRequest)
+            return placeOrder((OrderRequest) request);
         
         String operation = request.getRequestType().toString();
         return new ErrorReply("Unimplemented operation \"" + operation + "\"");
