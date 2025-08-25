@@ -10,6 +10,10 @@ import cross.exceptions.OrderException;
 public class OrderReply implements Reply {
     private int orderId = -1;
 
+    public OrderReply(int orderId) {
+        this.orderId = orderId;
+    }
+
     /**
      * Restituisce l'ID dell'ordine contenuto nella risposta.
      * 
