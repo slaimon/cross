@@ -1,4 +1,4 @@
-package cross.server.security;
+package cross.server;
 
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
@@ -35,27 +35,17 @@ public class PasswordHasher {
     }
 
     /**
-     * Confronta una password in chiaro con una password offuscata `x`.
-     * @param x password offuscata.
-     * @param password password in chiaro
+     * Confronta una password in chiaro con una password offuscata.
+     * @param hash hash della password offuscata.
+     * @param salt salt della password offuscata.
+     * @param password password in chiaro.
      * @return true sse la password in chiaro è corretta.
      */
-    public boolean validate(HashedPassword x, String password) {
-        String hash = x.getHash();
-        String salt = x.getSalt();
+    public boolean validate(String hash, String salt, String password) {
         if (salt == null) {
             return hash.equals(password);
         }
-        return hash(password, salt).getHash().equals(hash);
-    }
-
-    /**
-     * Produce lo hash della password usando un nuovo salt casuale.
-     * @param password la password da offuscare.
-     * @return password offuscata.
-     */
-    public HashedPassword hash(String password) {
-        return hash(password, newSalt());
+        return hash(password, salt).equals(hash);
     }
 
     /**
@@ -69,20 +59,16 @@ public class PasswordHasher {
      * Produce lo hash della password usando il salt dato.
      * @param password la password da offuscare.
      * @param salt il salt da utilizzare.
-     * @return password offuscata.
+     * @return hash della password offuscata.
      */
-    private HashedPassword hash(String password, String salt) {
+    public String hash(String password, String salt) {
         if (salt == null) {
-            // se il salt è null, allora la password va lasciata in chiaro
-            return new HashedPassword(password, null);
+            return password;
         }
-        
-        return new HashedPassword(
-            Hashing.sha256()
-                .hashString(salt+password,StandardCharsets.UTF_8)
-                .toString(),
-            salt
-        );
+
+        return Hashing.sha256()
+            .hashString(salt+password, StandardCharsets.UTF_8)
+            .toString();
     }
 
     /**
@@ -90,7 +76,7 @@ public class PasswordHasher {
      * @return una stringa casuale di lunghezza prefissata se questo hasher è attivo,
      * altrimenti restituisce `null`.
      */
-    private String newSalt() {
+    public String newSalt() {
         if (!this.active) {
             return null;
         }

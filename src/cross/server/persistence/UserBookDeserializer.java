@@ -11,8 +11,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 
 import cross.server.ServerConfig;
+import cross.server.User;
 import cross.server.UserBook;
-import cross.server.security.HashedPassword;
 
 /**
  * Adattatore per la deserializzazione di uno UserBook.
@@ -34,8 +34,8 @@ public class UserBookDeserializer implements JsonDeserializer<UserBook> {
     {
         JsonObject object = json.getAsJsonObject();
         JsonElement data = object.get("users");
-        Map<String,HashedPassword> users =
-            context.deserialize(data, new TypeToken<Map<String,HashedPassword>>(){}.getType());
+        Map<String,User> users =
+            context.deserialize(data, new TypeToken<Map<String,User>>(){}.getType());
         return new UserBook(users, config);
     }
 }

@@ -4,8 +4,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import cross.exceptions.AuthenticationException;
-import cross.server.security.HashedPassword;
-import cross.server.security.PasswordHasher;
 
 /**
  * UserBook rappresenta un elenco di utenti e delle loro password.
@@ -15,7 +13,7 @@ import cross.server.security.PasswordHasher;
 public class UserBook {
     private transient PasswordHasher hasher;
     // Mappa da username a password criptate
-    private Map<String, HashedPassword> users;
+    private Map<String, User> users;
 
     /**
      * Crea un nuovo UserBook vuoto.
@@ -31,7 +29,7 @@ public class UserBook {
      * @param users mappa da username a hash.
      * @param config configurazione del server.
      */
-    public UserBook(Map<String, HashedPassword> users, ServerConfig config) {
+    public UserBook(Map<String, User> users, ServerConfig config) {
         this.users = users;
         this.hasher = new PasswordHasher(config.hashPasswords(), config.saltLength());
     }
@@ -60,7 +58,11 @@ public class UserBook {
             throw new AuthenticationException("Extant username");
         }
 
-        setPassword(username, password);
+        String salt = hasher.newSalt();
+        String hash = hasher.hash(password, salt);
+        User user = new User(username, hash, salt);
+
+        users.put(username, user);
     }
 
     /**
@@ -71,17 +73,15 @@ public class UserBook {
      */
     public synchronized boolean testPassword(String username, String password) {
         // recupera lo hash dell'utente
-        HashedPassword storedHash = users.get(username);
-        if (storedHash == null) {
+        User user = users.get(username);
+        if (user == null) {
             return false;
         }
+        String hash = user.getPasswordHash();
+        String salt = user.getSalt();
 
         // confronta la password con lo hash nel database
-        if (!hasher.validate(storedHash,password)) {
-            return false;
-        }
-
-        return true;
+        return hasher.validate(hash, salt, password);
     }
 
     /**
@@ -94,25 +94,16 @@ public class UserBook {
     public synchronized void setNewPassword(String username, String old_password, String new_password)
         throws AuthenticationException
     {
-        if (users.get(username) == null) {
+        User user = users.get(username);
+        if (user == null) {
             throw new AuthenticationException("No such username");
         }
-
         if (!testPassword(username, old_password)) {
             throw new AuthenticationException("Incorrect password");
         }
 
-        setPassword(username, new_password);
-    }
-
-    /**
-     * Associa la password al nome utente in modo sicuro.
-     * Viene creato un nuovo salt per ogni chiamata a questo metodo. 
-     * @param username nome utente.
-     * @param password nuova password.
-     */
-    private synchronized void setPassword(String username, String password) {
-        HashedPassword hash = hasher.hash(password);
-        users.put(username, hash);
+        String salt = hasher.newSalt();
+        String hash = hasher.hash(new_password, salt);
+        user.setPassword(hash, salt);
     }
 }
