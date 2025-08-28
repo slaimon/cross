@@ -188,6 +188,7 @@ public class OrderBook {
                     trades = limit.matchOrder(order, deleteIDs);
                 } catch (EmptyOrderBookException e) {
                     failed.add(order);
+                    idOrders.remove(order.getId());
                 }
                 synchronized (recent) {
                     recent.addAll(trades);

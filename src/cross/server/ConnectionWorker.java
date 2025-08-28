@@ -1,7 +1,6 @@
 package cross.server;
 
 import java.io.BufferedReader;
-import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.Socket;
 
@@ -54,7 +53,7 @@ public class ConnectionWorker implements Runnable {
                     break;
                 }
             }
-        } catch (IOException e) {
+        } catch (Exception e) {
             System.err.printf("%s: %s\n", task_id, e.getMessage());
         } finally {
             try {
