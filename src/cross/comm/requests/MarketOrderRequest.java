@@ -3,8 +3,6 @@ package cross.comm.requests;
 import cross.transactions.*;
 
 public class MarketOrderRequest extends OrderRequest {
-    private OrderParams values;
-    
     public MarketOrderRequest(OrderSide side, int size) {
         super(side, size);
         this.operation = RequestType.insertMarketOrder;
