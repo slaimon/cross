@@ -149,7 +149,7 @@ public class RequestHandler {
                 request.getSide(),
                 request.getType(),
                 request.getSize(),
-                request.getSize()
+                request.getPrice()
             );
         } catch (EmptyOrderBookException e) {
             return new OrderReply(-1);
