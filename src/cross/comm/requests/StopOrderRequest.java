@@ -3,8 +3,6 @@ package cross.comm.requests;
 import cross.transactions.*;
 
 public class StopOrderRequest extends OrderRequest {
-    private LimitOrderParams values;
-    
     public StopOrderRequest(OrderSide side, int size, int price) {
         super(side, price);
         this.values = new LimitOrderParams(side, size, price);
