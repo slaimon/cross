@@ -2,8 +2,7 @@
   "userbook": {
     "users": {
       "slaimon": {
-        "hash": "pippo",
-        "salt": ""
+        "hash": "pippo"
       }
     }
   },

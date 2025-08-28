@@ -9,7 +9,7 @@ import com.google.common.hash.Hashing;
  * Un PasswordHasher si occupa di produrre hash "salati" delle password.
  * Offre metodi sia per produrre hash che per validare password.
  * Può essere sia attivo (produrre password offuscate) oppure disattivato
- * (in tal caso produce password in chiaro con salt posto uguale a "").
+ * (in tal caso produce password in chiaro con salt posto uguale a null).
  */
 public class PasswordHasher {
     private static char[] characters = "abcdefghijklmnopqrstuvwxyz0123456789".toCharArray();
@@ -42,10 +42,11 @@ public class PasswordHasher {
      */
     public boolean validate(HashedPassword x, String password) {
         String hash = x.getHash();
-        if (hash.length() == 0) {
+        String salt = x.getSalt();
+        if (salt == null) {
             return hash.equals(password);
         }
-        return hash(password, x.getSalt()).getHash().equals(hash);
+        return hash(password, salt).getHash().equals(hash);
     }
 
     /**
@@ -71,9 +72,9 @@ public class PasswordHasher {
      * @return password offuscata.
      */
     private HashedPassword hash(String password, String salt) {
-        if (salt.length() == 0) {
-            // se il salt è una stringa vuota, allora la password va lasciata in chiaro
-            return new HashedPassword(password, "");
+        if (salt == null) {
+            // se il salt è null, allora la password va lasciata in chiaro
+            return new HashedPassword(password, null);
         }
         
         return new HashedPassword(
@@ -87,9 +88,12 @@ public class PasswordHasher {
     /**
      * Produce un nuovo salt.
      * @return una stringa casuale di lunghezza prefissata se questo hasher è attivo,
-     * altrimenti una stringa vuota.
+     * altrimenti restituisce `null`.
      */
     private String newSalt() {
+        if (!this.active) {
+            return null;
+        }
         char[] salt = new char[saltLength];
         for (int i = 0; i < saltLength; ++i) {
             salt[i] = characters[generator.nextInt(characters.length)];
