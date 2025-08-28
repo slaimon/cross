@@ -3,10 +3,15 @@ package cross.client;
 import java.io.IOException;
 import java.rmi.RemoteException;
 
+import cross.exceptions.AuthenticationException;
+import cross.exceptions.CommunicationException;
+
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 
 import cross.exceptions.*;
+import cross.transactions.OrderSide;
+import cross.transactions.OrderType;
 import cross.comm.requests.*;
 import cross.comm.replies.*;
 
@@ -146,17 +151,30 @@ public class CommandHandler {
         isLoggedIn = false;
     }
 
-    public int order(boolean isStop, String side, String size, String price) {
-        /* I comandi possono essere in queste forme:
-         * - order [STRING "buy"/"sell"] [INT size] [INT price/STRING "Market"]
-         * - stop [STRING "buy"/"sell"] [INT size] [INT stop_price]
-         * Vorrei che ci fosse anche un po' di tolleranza per es. invece di "buy"
-         * va bene anche Buy, BUY, bid, etc.
-         * Quindi mi serve un metodo String -> OrderSide
-         * Gli enum possono avere metodi?
-         * 
-         * 
-         */
+    public int order(OrderType type, OrderSide side, int size, int price)
+        throws  AuthenticationException,
+                CommunicationException,
+                OrderException
+    {
+        if (!isLoggedIn) {
+            throw new AuthenticationException("You are not logged in");
+        }
+
+        Request request = null;
+        if (type.equals(OrderType.limit)) {
+            request = new LimitOrderRequest(side, size, price);
+        } else if (type.equals(OrderType.market)) {
+            request = new MarketOrderRequest(side, size);
+        } else if (type.equals(OrderType.stop)) {
+            request = new StopOrderRequest(side, size, price);
+        } else {
+            throw new IllegalStateException("Illegal order type");
+        }
+
+        sendRequest(request);
+        int orderId = awaitOrderReply();
+
+        return orderId;
     }
 
     /**
@@ -192,6 +210,20 @@ public class CommandHandler {
             if(reply.getResponseCode() != CommandReply.OK) {
                 throw new ErrorReplyException(reply);
             }
+        } catch (IOException e) {
+            throw new CommunicationException(e.getMessage());
+        } catch (JsonSyntaxException e) {
+            throw new CommunicationException("Failed to parse the server's response");
+        }
+    }
+
+    private int awaitOrderReply()
+        throws  CommunicationException,
+                OrderException
+    {
+        try {
+            OrderReply reply = deserialize(messenger.receive(), OrderReply.class);
+            return reply.getId();
         } catch (IOException e) {
             throw new CommunicationException(e.getMessage());
         } catch (JsonSyntaxException e) {
