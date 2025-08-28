@@ -4,11 +4,22 @@
       "slaimon": {
         "hash": "pippo",
         "salt": ""
-      },
-      "tizio": {
-        "hash": "nuovapwd",
-        "salt": ""
       }
     }
+  },
+  "orderbook": {
+    "history": [],
+    "recent": [],
+    "failed": [],
+    "idOrders": {},
+    "stop": {
+      "ask": {},
+      "bid": {}
+    },
+    "limit": {
+      "ask": {},
+      "bid": {}
+    },
+    "progressiveId": 0
   }
 }
