@@ -3,6 +3,7 @@ package cross.server.orderbook;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -42,7 +43,11 @@ public class OrderBook {
      * Crea un Order Book con uno storico di ordini evasi.
      */
     public OrderBook(List<Trade> history) {
-        int lastId = history.getLast().getId();
+        TreeSet<Integer> usedIds = new TreeSet<>();
+        for (Trade t : history) {
+            usedIds.add(t.getId());
+        }
+        int lastId = usedIds.last();
         this.progressiveId = new AtomicInteger(lastId+1);
         this.history = history;
     }
