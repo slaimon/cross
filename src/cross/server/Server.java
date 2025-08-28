@@ -38,10 +38,14 @@ public class Server {
 
     private ExecutorService clientHandlerPool;
     private ScheduledFuture<?> persistence = null;
+    private ScheduledFuture<?> notification = null;
 
     // funzione da registrare come Shutdown Hook
     private Thread shutdown = new Thread(() -> {
         System.out.println("Shutting down server...");
+        if (notification != null) {
+            notification.cancel(false);
+        }
         if (persistence != null) {
             persistence.cancel(false);
         }
@@ -118,6 +122,17 @@ public class Server {
             TimeUnit.MINUTES);
     }
 
+    private void scheduleNotification() {
+        ScheduledExecutorService scheduler =
+            Executors.newScheduledThreadPool(1);
+        
+        this.notification = scheduler.scheduleWithFixedDelay
+            (new NotificationWorker(database),
+            10, 
+            10,
+            TimeUnit.SECONDS);
+    }
+
     /**
      * Carica la configurazione del server da file.
      * @param filename percorso e nome del file di configurazione. 
@@ -175,6 +190,7 @@ public class Server {
     public void run() {
         startRegistrationService();
         schedulePersistence();
+        scheduleNotification();
         Runtime.getRuntime().addShutdownHook(shutdown);
         System.out.printf("""
             Server ready
