@@ -156,7 +156,7 @@ public class Client {
                     return;
                 }
 
-                System.out.printf("Order placed! Your order ID: %d\n", orderId);
+                System.out.printf("Order placed! Order ID: %d\n", orderId);
             }
             case "logout" -> {
                 logout();
