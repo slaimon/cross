@@ -7,7 +7,7 @@ import java.util.Queue;
 import java.util.TreeMap;
 
 import cross.exceptions.CannotCancelOrderException;
-import cross.server.orderbook.transactions.*;
+import cross.transactions.*;
 
 public class StopOrderBook {
     TreeMap<Integer,PriceLevel> ask = new TreeMap<>();

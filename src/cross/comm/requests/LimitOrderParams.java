@@ -1,6 +1,6 @@
 package cross.comm.requests;
 
-import cross.server.orderbook.transactions.OrderSide;
+import cross.transactions.OrderSide;
 
 public class LimitOrderParams extends OrderParams {
     public int price;

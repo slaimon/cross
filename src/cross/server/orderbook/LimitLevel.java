@@ -1,6 +1,6 @@
 package cross.server.orderbook;
 
-import cross.server.orderbook.transactions.Order;
+import cross.transactions.Order;
 
 public class LimitLevel extends PriceLevel {
     public LimitLevel(Order order) {

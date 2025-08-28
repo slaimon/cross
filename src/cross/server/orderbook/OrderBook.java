@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import cross.exceptions.CannotCancelOrderException;
 import cross.exceptions.EmptyOrderBookException;
-import cross.server.orderbook.transactions.*;
+import cross.transactions.*;
 
 public class OrderBook {
     // Mantiene uno storico anonimo di ordini evasi da tempo.

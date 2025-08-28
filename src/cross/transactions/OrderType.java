@@ -1,4 +1,4 @@
-package cross.server.orderbook.transactions;
+package cross.transactions;
 
 public enum OrderType {
     market,

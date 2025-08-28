@@ -1,6 +1,6 @@
 package cross.comm.requests;
 
-import cross.server.orderbook.transactions.*;
+import cross.transactions.*;
 
 public class LimitOrderRequest extends OrderRequest {
     public LimitOrderRequest(OrderSide side, int size, int price) {

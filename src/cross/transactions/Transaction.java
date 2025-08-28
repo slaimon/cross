@@ -1,4 +1,4 @@
-package cross.server.orderbook.transactions;
+package cross.transactions;
 
 public abstract class Transaction {
    protected int id;

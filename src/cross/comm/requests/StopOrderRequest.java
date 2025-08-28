@@ -1,6 +1,6 @@
 package cross.comm.requests;
 
-import cross.server.orderbook.transactions.*;
+import cross.transactions.*;
 
 public class StopOrderRequest extends OrderRequest {
     private LimitOrderParams values;

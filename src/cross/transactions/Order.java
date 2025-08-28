@@ -1,4 +1,4 @@
-package cross.server.orderbook.transactions;
+package cross.transactions;
 
 /**
  * Un Order rappresenta una richiesta di transazione effettuata da un utente.

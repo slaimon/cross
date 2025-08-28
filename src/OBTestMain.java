@@ -1,7 +1,7 @@
 import java.util.List;
 import cross.exceptions.*;
 import cross.server.orderbook.*;
-import cross.server.orderbook.transactions.*;
+import cross.transactions.*;
 
 public class OBTestMain {
     // Imposta la condizione iniziale che si trova nella Fig.2 della consegna

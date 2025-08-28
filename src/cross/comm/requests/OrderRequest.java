@@ -1,7 +1,7 @@
 package cross.comm.requests;
 
-import cross.server.orderbook.transactions.OrderSide;
-import cross.server.orderbook.transactions.OrderType;
+import cross.transactions.OrderSide;
+import cross.transactions.OrderType;
 
 public abstract class OrderRequest extends Request {
     OrderParams values;

@@ -1,6 +1,6 @@
 package cross.comm.requests;
 
-import cross.server.orderbook.transactions.*;
+import cross.transactions.*;
 
 public class MarketOrderRequest extends OrderRequest {
     private OrderParams values;
