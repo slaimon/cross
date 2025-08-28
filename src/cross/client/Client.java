@@ -2,6 +2,9 @@ package cross.client;
 
 import java.util.Scanner;
 
+import cross.transactions.OrderSide;
+import cross.transactions.OrderType;
+
 public class Client {
 
     private String serviceName;
@@ -118,19 +121,42 @@ public class Client {
                 System.out.println("Succesfully registered - you can now log in");
             }
             case "order", "stop" -> {
+                /* I comandi possono essere in queste forme:
+                * - order [STRING "buy"/"sell"] [INT size] [INT price/STRING "Market"]
+                * - stop [STRING "buy"/"sell"] [INT size] [INT stop_price]
+                * invece di "buy" va bene anche Buy, BUY, bid, etc...
+                * per es.:
+                * order buy 100 Market
+                * order ask 60 110500
+                * stop bid 500 120410
+                */
                 checkArguments(tokens, 3);
 
                 int orderId = -1;
                 try {
+                    OrderType type;
+                    int price;
+                    if (op.equals("stop")) {
+                        type = OrderType.stop;
+                        price = Integer.valueOf(tokens[3]);
+                    } else if (tokens[3].toLowerCase().equals("market")) {
+                        type = OrderType.market;
+                        price = -1;
+                    } else {
+                        type = OrderType.limit;
+                        price = Integer.valueOf(tokens[3]);
+                    }
                     orderId = this.commandHandler.order(
-                        tokens[0].equals("stop"),   // isStop
-                        tokens[1], tokens[2], tokens[3]);
+                        type,
+                        OrderSide.fromString(tokens[1]),
+                        Integer.valueOf(tokens[2]),
+                        price);
                 } catch (Exception e) {
                     System.err.printf("Error: %s\n", e.getMessage());
                     return;
                 }
 
-                System.out.printf("Order placed! Your order's ID: %d", orderId);
+                System.out.printf("Order placed! Your order ID: %d\n", orderId);
             }
             case "logout" -> {
                 logout();
