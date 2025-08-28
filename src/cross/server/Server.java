@@ -128,8 +128,8 @@ public class Server {
         
         this.notification = scheduler.scheduleWithFixedDelay
             (new NotificationWorker(database),
-            10, 
-            10,
+            config.notificationDelaySeconds(),
+            config.notificationDelaySeconds(),
             TimeUnit.SECONDS);
     }
 

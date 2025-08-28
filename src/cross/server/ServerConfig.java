@@ -17,6 +17,8 @@ public class ServerConfig {
     private int saltLength = 16;
     // server persistence config
     private int persistenceDelayMinutes = 1;
+    // trade notification config
+    private int notificationDelaySeconds = 5;
 
     public String serviceName() {
         return serviceName;
@@ -56,5 +58,9 @@ public class ServerConfig {
 
     public int persistenceDelayMinutes() {
         return persistenceDelayMinutes;
+    }
+
+    public int notificationDelaySeconds() {
+        return notificationDelaySeconds;
     }
 }

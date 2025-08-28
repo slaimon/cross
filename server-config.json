@@ -8,5 +8,6 @@
   "sessionTimeoutMinutes": 5,
   "hashPasswords": false,
   "saltLength": 16,
-  "persistenceDelayMinutes": 1
+  "persistenceDelayMinutes": 1,
+  "notificationDelaySeconds": 5
 }
