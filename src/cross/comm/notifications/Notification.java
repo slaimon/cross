@@ -8,4 +8,6 @@ public abstract class Notification implements Message {
     public NotificationType getType() {
         return notification;
     }
+
+    public abstract String toMessage();
 }
