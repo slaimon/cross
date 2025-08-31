@@ -38,12 +38,23 @@ public class Client {
 
     private static void printUsage() {
         System.out.print("""
-        update <username> <current_password> <new_password> : update credentials
-        register <username> <password> : register with new credentials
-        login <username> <password> : log in using your credentials
-        logout : log out
-        help : print this message
-        exit | quit : log out and quit
+            register <username> <password> :
+                register with new credentials
+            update <username> <current_password> <new_password> :
+                update credentials
+            login <username> <password> :
+                log in using your credentials
+            order <buy | sell> <quantity> <price> :
+                place an order to buy or sell bitcoin
+                insert "market" as the price to place a market order
+            stop <buy | sell> <quantity> <price> :
+                place a stop order to buy or sell bitcoin
+            logout :
+                log out
+            help :
+                print this message
+            exit | quit :
+                log out and quit
         """);
     }
 
