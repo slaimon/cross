@@ -14,7 +14,7 @@ import cross.comm.notifications.Notification;
 import cross.comm.notifications.NotificationDeserializer;
 
 public class NotificationListener implements Runnable {
-    private static int BUFFER_SIZE = 2048;
+    private static int BUFFER_SIZE = 1024;
     ConcurrentLinkedQueue<String> queue;
     private Gson gson =
         new GsonBuilder()
@@ -28,7 +28,7 @@ public class NotificationListener implements Runnable {
     }
 
     private String toMessage(DatagramPacket packet) {
-        String jsonString = new String(packet.getData(), StandardCharsets.UTF_8);
+        String jsonString = new String(packet.getData(), 0, packet.getLength(), StandardCharsets.UTF_8);
         Notification notification = gson.fromJson(jsonString, Notification.class);
 
         return notification.toMessage();
