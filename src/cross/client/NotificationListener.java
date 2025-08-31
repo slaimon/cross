@@ -5,13 +5,33 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.SocketException;
 import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
+import cross.comm.notifications.Notification;
+import cross.comm.notifications.NotificationDeserializer;
 
 public class NotificationListener implements Runnable {
     private static int BUFFER_SIZE = 2048;
+    ConcurrentLinkedQueue<String> queue;
+    private Gson gson =
+        new GsonBuilder()
+        .registerTypeAdapter(Notification.class, new NotificationDeserializer())
+        .create();
     private int port;
 
-    public NotificationListener(int listenPort) {
+    public NotificationListener(int listenPort, ConcurrentLinkedQueue<String> notificationQueue) {
         this.port = listenPort;
+        this.queue = notificationQueue;
+    }
+
+    private String toMessage(DatagramPacket packet) {
+        String jsonString = new String(packet.getData(), StandardCharsets.UTF_8);
+        Notification notification = gson.fromJson(jsonString, Notification.class);
+
+        return notification.toMessage();
     }
 
     public void run() {
@@ -19,8 +39,7 @@ public class NotificationListener implements Runnable {
             byte[] buffer = new byte[BUFFER_SIZE];
             DatagramPacket packet = new DatagramPacket(buffer, buffer.length);
             server.receive(packet);
-
-            System.out.println(new String(packet.getData(), StandardCharsets.UTF_8));
+            queue.add(toMessage(packet));
         } catch (SocketException e) {
             // TODO
         } catch (IOException e) {

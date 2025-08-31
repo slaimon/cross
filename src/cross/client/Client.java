@@ -1,12 +1,12 @@
 package cross.client;
 
 import java.util.Scanner;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 import cross.transactions.OrderSide;
 import cross.transactions.OrderType;
 
 public class Client {
-
     private String serviceName;
     private int registryPort;
     private String serverName;
@@ -15,12 +15,14 @@ public class Client {
     private CommandHandler commandHandler = null;
     private boolean shouldQuit = false;
 
+    private ConcurrentLinkedQueue<String> notifications = new ConcurrentLinkedQueue<>();
+
     public Client(String serverName, int serverPort, String serviceName, int registryPort) {
         this.serverName = serverName;
         this.serverPort = serverPort;
         this.serviceName = serviceName;
         this.registryPort = registryPort;
-        new Thread(new NotificationListener(8080)).start();
+        new Thread(new NotificationListener(8080, notifications)).start();
     }
 
     private static void printGreeting() {
@@ -174,6 +176,15 @@ public class Client {
         }
     }
 
+    private void checkNotifications() {
+        if (notifications.isEmpty())
+            return;
+        for (String s : notifications) {
+            System.out.println("--------------");
+            System.out.println(s);
+        }
+    }
+
     public void run() {
         commandHandler =
             new CommandHandler(this.serverName, this.serverPort, this.serviceName, this.registryPort);
@@ -184,6 +195,7 @@ public class Client {
         inputScanner.useDelimiter("\n");
         
         while(!this.shouldQuit) {
+            checkNotifications();
             System.out.print("> ");
             try {
                 executeCommand(inputScanner.next());
