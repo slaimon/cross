@@ -28,8 +28,8 @@ import cross.Persistence;
 
 public class Server {
     // nomi file di persistenza
-    private static String filename_config = "server-config.json";
-    private static String filename_database = "server-database.json";
+    private static String CONFIG_FILENAME = "server-config.json";
+    private static String DATABASE_FILENAME = "server-database.json";
 
     private ServerConfig config;
     private ServerState database;
@@ -59,8 +59,8 @@ public class Server {
      * @param serverDirectory directory dove si trovano i file di persistenza.
      */
     public Server(String serverDirectory) {
-        this.path_config = serverDirectory + "/" + filename_config;
-        this.path_database = serverDirectory + "/" + filename_database;
+        this.path_config = serverDirectory + "/" + CONFIG_FILENAME;
+        this.path_database = serverDirectory + "/" + DATABASE_FILENAME;
         this.config = loadConfig(path_config);
         this.database = loadState(path_database, config);
 
