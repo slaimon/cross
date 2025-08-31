@@ -9,5 +9,5 @@
   "hashPasswords": false,
   "saltLength": 16,
   "persistenceDelayMinutes": 1,
-  "notificationDelaySeconds": 5
+  "notificationDelaySeconds": 3
 }
