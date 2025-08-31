@@ -1,9 +1,11 @@
 package cross.server;
 
+import java.net.InetAddress;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import cross.exceptions.AuthenticationException;
+import cross.exceptions.UserNotFoundException;
 
 /**
  * UserBook rappresenta un elenco di utenti e delle loro password.
@@ -65,6 +67,15 @@ public class UserBook {
 
         users.put(username, user);
         return user;
+    }
+
+    public synchronized InetAddress getAddress(String username)
+        throws UserNotFoundException
+    {
+        if (!isRegistered(username)) {
+            throw new UserNotFoundException();
+        }
+        return users.get(username).getAddress();
     }
 
     /**

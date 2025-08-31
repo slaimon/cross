@@ -124,7 +124,7 @@ public class Server {
             Executors.newScheduledThreadPool(1);
         
         this.notification = scheduler.scheduleWithFixedDelay
-            (new NotificationWorker(database),
+            (new NotificationWorker(database, config),
             config.notificationDelaySeconds(),
             config.notificationDelaySeconds(),
             TimeUnit.SECONDS);
