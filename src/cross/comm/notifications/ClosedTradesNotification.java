@@ -1,4 +1,4 @@
-package cross.comm;
+package cross.comm.notifications;
 
 import java.util.List;
 import cross.transactions.Trade;
@@ -7,7 +7,7 @@ public class ClosedTradesNotification extends Notification {
     List<Trade> trades;
 
     public ClosedTradesNotification(List<Trade> trades) {
-        this.notification = "closedTrades";
+        this.notification = NotificationType.closedTrades;
         this.trades = trades;
     }
 

@@ -11,8 +11,8 @@ import java.util.Map;
 
 import com.google.gson.Gson;
 
-import cross.comm.ClosedTradesNotification;
-import cross.comm.FailedOrdersNotification;
+import cross.comm.notifications.ClosedTradesNotification;
+import cross.comm.notifications.FailedOrdersNotification;
 import cross.exceptions.UserNotFoundException;
 import cross.server.orderbook.OrderBook;
 import cross.transactions.FulfilledOrder;

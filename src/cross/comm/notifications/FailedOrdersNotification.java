@@ -1,4 +1,4 @@
-package cross.comm;
+package cross.comm.notifications;
 
 import java.util.List;
 import cross.transactions.Order;
@@ -7,7 +7,7 @@ public class FailedOrdersNotification extends Notification {
     List<Order> orders;
 
     public FailedOrdersNotification(List<Order> orders) {
-        this.notification = "failedOrders";
+        this.notification = NotificationType.failedOrders;
         this.orders = orders;
     }
 
