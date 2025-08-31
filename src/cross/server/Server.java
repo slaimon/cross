@@ -37,25 +37,21 @@ public class Server {
     private String path_database;
 
     private ExecutorService clientHandlerPool;
+    private PersistenceWorker persistenceWorker = null;
     private ScheduledFuture<?> persistence = null;
     private ScheduledFuture<?> notification = null;
 
     // funzione da registrare come Shutdown Hook
     private Thread shutdown = new Thread(() -> {
         System.out.println("Shutting down server...");
-        if (notification != null) {
+        if (notification != null)
             notification.cancel(false);
-        }
-        if (persistence != null) {
+        if (persistence != null)
             persistence.cancel(false);
-        }
-        clientHandlerPool.shutdownNow();
-        try {
-            Persistence.saveObject(path_database, database);
-        } catch (IOException e) {
-            System.err.printf("Failed to save the database to %s\n", path_database);
-            System.err.println(e.getMessage());
-        }
+        if (clientHandlerPool != null)
+            clientHandlerPool.shutdownNow();
+        if (persistenceWorker != null)
+            persistenceWorker.run();
     });
 
     /**
@@ -115,8 +111,9 @@ public class Server {
         ScheduledExecutorService scheduler =
             Executors.newScheduledThreadPool(1);
         
+        persistenceWorker = new PersistenceWorker(database, path_database);
         this.persistence = scheduler.scheduleWithFixedDelay
-            (new PersistenceWorker(database, path_database), 
+            (persistenceWorker, 
             config.persistenceDelayMinutes(),
             config.persistenceDelayMinutes(),
             TimeUnit.MINUTES);
