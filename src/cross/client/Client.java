@@ -20,6 +20,7 @@ public class Client {
         this.serverPort = serverPort;
         this.serviceName = serviceName;
         this.registryPort = registryPort;
+        new Thread(new NotificationListener(8080)).start();
     }
 
     private static void printGreeting() {
