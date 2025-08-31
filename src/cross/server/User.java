@@ -1,5 +1,6 @@
 package cross.server;
 
+import java.net.InetAddress;
 import java.time.Instant;
 
 public class User {
@@ -7,6 +8,7 @@ public class User {
     private String hash;
     private String salt;
     private long joined;
+    private InetAddress address = null;
 
     public User(String username, String hash, String salt) {
         this.username = username;
@@ -31,8 +33,17 @@ public class User {
         return joined;
     }
 
+    public InetAddress getAddress() {
+        return address;
+    }
+
     public void setPassword(String hash, String salt) {
         this.hash = hash;
         this.salt = salt;
+    }
+
+    public void setAddress(InetAddress address)
+    {
+        this.address = address;
     }
 }

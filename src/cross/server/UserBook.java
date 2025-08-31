@@ -49,9 +49,10 @@ public class UserBook {
      * Registra un nuovo utente nello UserBook.
      * @param username nome utente.
      * @param password password.
+     * @return l'utente appena creato.
      * @throws AuthenticationException se il nome utente è già in uso.
      */
-    public synchronized void createUser(String username, String password)
+    public synchronized User createUser(String username, String password)
         throws AuthenticationException
     {
         if (isRegistered(username)) {
@@ -63,6 +64,7 @@ public class UserBook {
         User user = new User(username, hash, salt);
 
         users.put(username, user);
+        return user;
     }
 
     /**
