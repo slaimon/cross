@@ -18,6 +18,7 @@ public class ServerConfig {
     // server persistence config
     private int persistenceDelayMinutes = 1;
     // trade notification config
+    private int notificationPort = 8080;
     private int notificationDelaySeconds = 3;
 
     public String serviceName() {
@@ -62,5 +63,9 @@ public class ServerConfig {
 
     public int notificationDelaySeconds() {
         return notificationDelaySeconds;
+    }
+
+    public int getNotificationPort() {
+        return notificationPort;
     }
 }
