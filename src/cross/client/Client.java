@@ -177,11 +177,9 @@ public class Client {
     }
 
     private void checkNotifications() {
-        if (notifications.isEmpty())
-            return;
-        for (String s : notifications) {
-            System.out.println("--------------");
-            System.out.println(s);
+        while (!notifications.isEmpty()) {
+            System.out.println("----------------");
+            System.out.print(notifications.poll());
         }
     }
 
