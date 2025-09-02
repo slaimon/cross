@@ -2,5 +2,6 @@ package cross.comm.notifications;
 
 public enum NotificationType {
     closedTrades,
-    failedOrders
+    failedOrders,
+    priceLevel
 }

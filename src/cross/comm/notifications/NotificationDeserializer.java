@@ -12,7 +12,8 @@ import com.google.gson.JsonParseException;
 public class NotificationDeserializer implements JsonDeserializer<Notification> {
     private final Map<NotificationType, Class<? extends Notification>> typeMap = Map.of(
         NotificationType.closedTrades, ClosedTradesNotification.class,
-        NotificationType.failedOrders, FailedOrdersNotification.class
+        NotificationType.failedOrders, FailedOrdersNotification.class,
+        NotificationType.priceLevel, PriceNotification.class
     );
 
     @Override
