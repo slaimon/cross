@@ -1,5 +1,9 @@
 package cross.server;
 
+import java.io.IOException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -9,7 +13,7 @@ import com.google.gson.Gson;
 
 import cross.comm.notifications.ClosedTradesNotification;
 import cross.comm.notifications.FailedOrdersNotification;
-import cross.exceptions.CommunicationException;
+import cross.exceptions.UserNotFoundException;
 import cross.server.orderbook.OrderBook;
 import cross.transactions.FulfilledOrder;
 import cross.transactions.Order;
@@ -25,6 +29,38 @@ public class NotificationWorker implements Runnable {
         this.users = database.getUserBook();
         this.orderbook = database.getOrderBook();
         this.config = config;
+    }
+
+    private void sendUDP(String username, String message) {
+        InetAddress address = null;
+
+        try {
+            address = users.getAddress(username);
+        } catch (UserNotFoundException e) {
+            System.err.println("Cannot notify user " + username + ": user not found.");
+            return;
+        }
+
+        if (address == null) {
+            System.err.println("Cannot notify user " + username + ": unknown address.");
+            return;
+        }
+
+        int port = config.getNotificationPort();
+        byte[] buffer = message.getBytes();
+        DatagramPacket packet = new DatagramPacket(
+            buffer,
+            buffer.length,
+            address,
+            port
+        );
+
+        try (DatagramSocket client = new DatagramSocket()) {
+            client.send(packet);
+        } catch (IOException e) {
+            System.err.println("Cannot notify user " + username + ": could not send datagram.");
+            return;
+        }
     }
 
     /**
@@ -53,14 +89,10 @@ public class NotificationWorker implements Runnable {
             for (FulfilledOrder fo : nameTradesMap.get(name)) {
                 trades.add(new Trade(fo));
             }
-            try {
-                users.sendUDP(
-                    name,
-                    gson.toJson(new ClosedTradesNotification(trades))
-                );
-            } catch (CommunicationException e) {
-                System.err.println("Notification error: " + e.getMessage());
-            }
+            sendUDP(
+                name,
+                gson.toJson(new ClosedTradesNotification(trades))
+            );
         }
     }
 
@@ -69,14 +101,10 @@ public class NotificationWorker implements Runnable {
         Map<String,List<Order>> nameOrdersMap = splitByUsername(orders);
 
         for (String name : nameOrdersMap.keySet()) {
-            try {
-                users.sendUDP(
-                    name,
-                    gson.toJson(new FailedOrdersNotification(nameOrdersMap.get(name)))
-                );
-            } catch (CommunicationException e) {
-                System.err.println("Notification error: " + e.getMessage());
-            }
+            sendUDP(
+                name,
+                gson.toJson(new FailedOrdersNotification(nameOrdersMap.get(name)))
+            );
         }
     }
 

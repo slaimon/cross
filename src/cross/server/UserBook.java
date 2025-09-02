@@ -1,14 +1,10 @@
 package cross.server;
 
-import java.io.IOException;
-import java.net.DatagramPacket;
-import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import cross.exceptions.AuthenticationException;
-import cross.exceptions.CommunicationException;
 import cross.exceptions.UserNotFoundException;
 
 /**
@@ -17,7 +13,6 @@ import cross.exceptions.UserNotFoundException;
  * Le credenziali vengono immagazzinate in modo "sicuro" usando un PasswordHasher.
  */
 public class UserBook {
-    private int notificationPort;
     private transient PasswordHasher hasher;
     // Mappa da username a password criptate
     private Map<String, User> users;
@@ -29,7 +24,6 @@ public class UserBook {
     public UserBook(ServerConfig config) {
         this.users = new ConcurrentHashMap<>();
         this.hasher = new PasswordHasher(config.hashPasswords(), config.saltLength());
-        this.notificationPort = config.getNotificationPort();
     }
     
     /**
@@ -82,36 +76,6 @@ public class UserBook {
             throw new UserNotFoundException();
         }
         return users.get(username).getAddress();
-    }
-
-    public void sendUDP(String username, String message)
-        throws CommunicationException
-    {
-        InetAddress address = null;
-
-        try {
-            address = getAddress(username);
-        } catch (UserNotFoundException e) {
-            throw new CommunicationException("Cannot notify user " + username + ": user not found.");
-        }
-
-        if (address == null) {
-            throw new CommunicationException("Cannot notify user " + username + ": unknown address.");
-        }
-
-        byte[] buffer = message.getBytes();
-        DatagramPacket packet = new DatagramPacket(
-            buffer,
-            buffer.length,
-            address,
-            notificationPort
-        );
-
-        try (DatagramSocket client = new DatagramSocket()) {
-            client.send(packet);
-        } catch (IOException e) {
-            throw new CommunicationException("Cannot notify user " + username + ": could not send datagram.");
-        }
     }
 
     /**
