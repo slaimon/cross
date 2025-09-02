@@ -8,6 +8,7 @@ import com.google.gson.JsonSyntaxException;
 import cross.exceptions.AuthenticationException;
 import cross.exceptions.EmptyOrderBookException;
 import cross.server.orderbook.OrderBook;
+import cross.server.orderbook.PriceAlertSet;
 import cross.comm.Message;
 import cross.comm.replies.*;
 import cross.comm.requests.*;
@@ -20,6 +21,7 @@ import cross.comm.requests.*;
 public class RequestHandler {
     private UserBook users;
     private OrderBook orderbook;
+    private PriceAlertSet priceAlerts;
     
     private static Gson gson;
     static {
@@ -38,6 +40,7 @@ public class RequestHandler {
     public RequestHandler(ServerState database) {
         this.users = database.getUserBook();
         this.orderbook = database.getOrderBook();
+        this.priceAlerts = database.getPriceAlerts();
     }
 
     /**
@@ -159,6 +162,21 @@ public class RequestHandler {
     }
 
     /**
+     * Registra l'interesse a ricevere aggiornamenti sul livello di prezzo.
+     * @param request richiesta con informazioni sul livello di prezzo interessato.
+     * @return risposta da inviare al client.
+     */
+    private PriceAlertReply alert(PriceAlertRequest request) {
+        if (username == null) {
+            return new PriceAlertReply("user not logged in");
+        }
+
+        priceAlerts.add(request.getAlert());
+
+        return new PriceAlertReply("OK");
+    }
+
+    /**
      * Esegue la richiesta e restituisce la risposta corrispondente per il client.
      * @param request richiesta da eseguire.
      * @return risposta da inviare al client.
@@ -172,6 +190,8 @@ public class RequestHandler {
             return updateCredentials((UpdateCredentialsRequest) request);
         if (request instanceof OrderRequest)
             return placeOrder((OrderRequest) request);
+        if (request instanceof PriceAlertRequest)
+            return alert((PriceAlertRequest) request);
         
         String operation = request.getRequestType().toString();
         return new ErrorReply("Unimplemented operation \"" + operation + "\"");
