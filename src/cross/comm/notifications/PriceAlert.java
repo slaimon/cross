@@ -32,6 +32,29 @@ public class PriceAlert extends Notification {
         return price;
     }
 
+    /**
+     * Restituisce true sse questo priceAlert "è implicato" da `alert`.
+     * Più precisamente, vediamo gli alert come proposizioni logiche
+     * del tipo "il prezzo corrente è maggiore/minore o uguale a this.price".
+     * Se `this` rappresenta la proposizione P e `alert` rappresenta
+     * la proposizione Q, allora isTriggered restituisce true sse Q implica P.
+     * 
+     * @param alert aggiornamento di prezzo.
+     */
+    public boolean isImplied(PriceAlert alert) {
+        if (alert.isAsk() != this.isAsk())
+            return false;
+        if (alert.isOver() != this.isOver())
+            return false;
+        
+        if (this.isOver()) {
+            return alert.getPrice() >= price;
+        }
+        else {
+            return alert.getPrice() <= price;
+        }
+    }
+
     public String getMessage() {
         return "Price Alert: " + (isAsk() ? "ask" : "bid") + " price is now "
             + (isOver() ? "over" : "under") + " " + price/1000.0 + " USD/BTC";
