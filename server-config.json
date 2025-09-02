@@ -6,8 +6,9 @@
   "corePoolSize": 10,
   "maxPoolSize": 10,
   "sessionTimeoutMinutes": 5,
-  "hashPasswords": false,
+  "hashPasswords": true,
   "saltLength": 16,
   "persistenceDelayMinutes": 1,
+  "notificationPort": 8080,
   "notificationDelaySeconds": 3
 }
