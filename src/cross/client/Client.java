@@ -3,6 +3,7 @@ package cross.client;
 import java.util.Scanner;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
+import cross.comm.notifications.PriceAlert;
 import cross.transactions.OrderSide;
 import cross.transactions.OrderType;
 
@@ -16,6 +17,7 @@ public class Client {
     private boolean shouldQuit = false;
 
     private ConcurrentLinkedQueue<String> notifications = new ConcurrentLinkedQueue<>();
+    private PriceAlert alert = null;
 
     public Client(String serverName, int serverPort, String serviceName, int registryPort) {
         this.serverName = serverName;
@@ -44,6 +46,9 @@ public class Client {
                 update credentials
             login <username> <password> :
                 log in using your credentials
+            alert <buy | sell> <over | under> <price>:
+                receive an alert when the buy/sell price is over/under
+                a certain threshold
             order <buy | sell> <quantity> <price> :
                 place an order to buy or sell bitcoin
                 insert "market" as the price to place a market order
@@ -135,15 +140,6 @@ public class Client {
                 System.out.println("Succesfully registered - you can now log in");
             }
             case "order", "stop" -> {
-                /* I comandi possono essere in queste forme:
-                * - order [STRING "buy"/"sell"] [INT size] [INT price/STRING "Market"]
-                * - stop [STRING "buy"/"sell"] [INT size] [INT stop_price]
-                * invece di "buy" va bene anche Buy, BUY, bid, etc...
-                * per es.:
-                * order buy 100 Market
-                * order ask 60 110500
-                * stop bid 500 120410
-                */
                 checkArguments(tokens, 3);
 
                 int orderId = -1;
@@ -171,6 +167,31 @@ public class Client {
                 }
 
                 System.out.printf("Order placed! Order ID: %d\n", orderId);
+            }
+            case "alert" -> {
+                checkArguments(tokens, 3);
+
+                tokens[2] = tokens[2].toLowerCase();
+                if (!tokens[2].equals("over") &&
+                    !tokens[2].equals("under"))
+                {
+                    System.err.println("Error: invalid option \""+tokens[2]+"\"");
+                    return;
+                }
+
+                try {
+                    OrderSide side = OrderSide.fromString(tokens[1]);
+                    boolean over = tokens[2].equals("over");
+                    int price = Integer.valueOf(tokens[3]);
+
+                    this.commandHandler.alert(side, over, price);
+                    alert = new PriceAlert(side, over, price);
+                } catch (Exception e) {
+                    System.err.printf("Error: %s\n", e.getMessage());
+                    return;
+                }
+
+                System.out.println("The alert was set successfully");
             }
             case "logout" -> {
                 logout();
