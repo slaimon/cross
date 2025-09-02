@@ -15,7 +15,7 @@ public class FailedOrdersNotification extends Notification {
         return orders;
     }
 
-    public String toMessage() {
+    public String getMessage() {
         String msg = "Failed Stop Orders!\n";
         for (Order order : orders) {
             msg = msg + "Order ID " + order.getId() + " failed" + "\n";

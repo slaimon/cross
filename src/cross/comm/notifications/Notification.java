@@ -9,5 +9,5 @@ public abstract class Notification implements Message {
         return notification;
     }
 
-    public abstract String toMessage();
+    public abstract String getMessage();
 }

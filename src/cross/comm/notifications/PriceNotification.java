@@ -12,7 +12,7 @@ public class PriceNotification extends Notification {
         return price;
     }
 
-    public String toMessage() {
+    public String getMessage() {
         return "Price Alert: 1 BTC = " + price/1000.0 + " USD";
     }
 }

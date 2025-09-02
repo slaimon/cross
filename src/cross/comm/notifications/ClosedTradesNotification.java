@@ -15,7 +15,7 @@ public class ClosedTradesNotification extends Notification {
         return trades;
     }
 
-    public String toMessage() {
+    public String getMessage() {
         String msg = "Trades Completed!\n";
         for (Trade trade : trades) {
             msg = msg + (trade.isAsk() ? "SOLD" : "BOUGHT") + " "
