@@ -2,12 +2,12 @@ package cross.comm.notifications;
 
 import cross.transactions.OrderSide;
 
-public class PriceNotification extends Notification {
+public class PriceAlert extends Notification {
     private int price;
     private OrderSide side;
     private boolean over;
 
-    public PriceNotification(OrderSide side, boolean over, int price) {
+    public PriceAlert(OrderSide side, boolean over, int price) {
         this.notification = NotificationType.priceLevel;
         this.side = side;
         this.over = over;
