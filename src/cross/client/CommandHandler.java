@@ -10,8 +10,7 @@ import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 
 import cross.exceptions.*;
-import cross.transactions.OrderSide;
-import cross.transactions.OrderType;
+import cross.transactions.*;
 import cross.comm.requests.*;
 import cross.comm.replies.*;
 
@@ -175,6 +174,36 @@ public class CommandHandler {
         int orderId = awaitOrderReply();
 
         return orderId;
+    }
+
+    /**
+     * Richiedi di ricevere una notifica quando è soddisfatta una certa condizione sul prezzo.
+     * Se il flag `over` è true, la notifica sarà ricevuta quando il prezzo è maggiore o uguale
+     * alla soglia `price`. Altrimenti, minore o uguale.
+     * 
+     * @param side quale prezzo prendere in considerazione (prezzo di acquisto o di vendita).
+     * @param over flag (vedi sopra).
+     * @param price soglia di prezzo.
+     * @throws AuthenticationException se l'utente non è loggato.
+     * @throws CommunicationException se c'è stato un errore di comunicazione con il server.
+     */
+    public void alert(OrderSide side, boolean over, int price)
+        throws  AuthenticationException,
+                CommunicationException
+    {
+        if (!isLoggedIn) {
+            throw new AuthenticationException("You need to be logged in");
+        }
+
+        sendRequest(
+            new PriceAlertRequest(side, over, price)
+        );
+
+        try {
+            awaitCommandReply(PriceAlertReply.class);
+        } catch (ErrorReplyException e) {
+            throw new AuthenticationException(e.getMessage());
+        }
     }
 
     /**
