@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.nio.charset.StandardCharsets;
-import java.util.HashSet;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import com.google.gson.Gson;
@@ -13,6 +12,7 @@ import com.google.gson.GsonBuilder;
 import cross.comm.notifications.Notification;
 import cross.comm.notifications.NotificationDeserializer;
 import cross.comm.notifications.PriceAlert;
+import cross.server.orderbook.PriceAlertSet;
 
 public class NotificationListener implements Runnable {
     private static int BUFFER_SIZE = 1024;
@@ -22,12 +22,12 @@ public class NotificationListener implements Runnable {
         .registerTypeAdapter(Notification.class, new NotificationDeserializer())
         .create();
     private int port;
-    private HashSet<PriceAlert> expectedAlerts;
+    private PriceAlertSet expectedAlerts;
 
     public NotificationListener(
         int listenPort, 
         ConcurrentLinkedQueue<String> notificationQueue,
-        HashSet<PriceAlert> expectedAlerts)
+        PriceAlertSet expectedAlerts)
     {
         this.port = listenPort;
         this.queue = notificationQueue;
@@ -46,15 +46,16 @@ public class NotificationListener implements Runnable {
             server.receive(packet);
             Notification notification = getNotification(packet);
             
-            // scarta i priceAlert a cui non sono interessato
             if (notification instanceof PriceAlert) {
+                PriceAlert alert = (PriceAlert) notification;
                 synchronized (expectedAlerts) {
-                    if (!expectedAlerts.contains(notification))
-                        return;
-                    expectedAlerts.remove(notification);
+                    if (expectedAlerts.containsImplied(alert)) {
+                        expectedAlerts.removeAllImplied(alert);
+                    } else {
+                        return;  // scarta i priceAlert a cui non sono interessato
+                    }
                 }
             }
-            
             queue.add(notification.getMessage());
         } catch (IOException e) {
             queue.add("Notification service has encountered an error: " + e.getMessage() + "\n"

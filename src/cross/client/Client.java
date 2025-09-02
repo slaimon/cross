@@ -1,10 +1,10 @@
 package cross.client;
 
-import java.util.HashSet;
 import java.util.Scanner;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import cross.comm.notifications.PriceAlert;
+import cross.server.orderbook.PriceAlertSet;
 import cross.transactions.OrderSide;
 import cross.transactions.OrderType;
 
@@ -18,7 +18,7 @@ public class Client {
     private boolean shouldQuit = false;
 
     private ConcurrentLinkedQueue<String> notifications = new ConcurrentLinkedQueue<>();
-    private HashSet<PriceAlert> expectedAlerts = new HashSet<>();
+    private PriceAlertSet expectedAlerts = new PriceAlertSet();
 
     public Client(String serverName, int serverPort, String serviceName, int registryPort) {
         this.serverName = serverName;
@@ -186,9 +186,7 @@ public class Client {
                     int price = Integer.valueOf(tokens[3]);
 
                     this.commandHandler.alert(side, over, price);
-                    synchronized (expectedAlerts) {
-                        expectedAlerts.add(new PriceAlert(side, over, price));
-                    }
+                    expectedAlerts.add(new PriceAlert(side, over, price));
                 } catch (Exception e) {
                     System.err.printf("Error: %s\n", e.getMessage());
                     return;
