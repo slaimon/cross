@@ -9,5 +9,6 @@ public enum RequestType {
 	insertMarketOrder,
 	insertStopOrder,
 	cancelOrder,
-	getPriceHistory
+	getPriceHistory,
+	priceAlert
 }
