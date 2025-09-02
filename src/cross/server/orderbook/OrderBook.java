@@ -215,6 +215,19 @@ public class OrderBook {
         return null;
     }
 
+    /**
+     * Restituisce il miglior prezzo di vendita o di acquisto.
+     * @param side lato a cui si è interessati.
+     * @return prezzo di mercato.
+     */
+    public int getMarketPrice(OrderSide side) {
+        if (side.equals(OrderSide.ask)) {
+            return limit.getBestAskPrice();
+        } else {
+            return limit.getBestBidPrice();
+        }
+    }
+
     private String tradeStats(Trade trade) {
         return trade.getPrice()/1000.0 + " "
                 + (trade.isBid() ? "UP" : "DOWN");
