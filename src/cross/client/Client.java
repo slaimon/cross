@@ -1,5 +1,6 @@
 package cross.client;
 
+import java.util.HashSet;
 import java.util.Scanner;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
@@ -17,14 +18,14 @@ public class Client {
     private boolean shouldQuit = false;
 
     private ConcurrentLinkedQueue<String> notifications = new ConcurrentLinkedQueue<>();
-    private PriceAlert alert = null;
+    private HashSet<PriceAlert> expectedAlerts = new HashSet<>();
 
     public Client(String serverName, int serverPort, String serviceName, int registryPort) {
         this.serverName = serverName;
         this.serverPort = serverPort;
         this.serviceName = serviceName;
         this.registryPort = registryPort;
-        new Thread(new NotificationListener(8080, notifications)).start();
+        new Thread(new NotificationListener(8080, notifications, expectedAlerts)).start();
     }
 
     private static void printGreeting() {
@@ -185,7 +186,9 @@ public class Client {
                     int price = Integer.valueOf(tokens[3]);
 
                     this.commandHandler.alert(side, over, price);
-                    alert = new PriceAlert(side, over, price);
+                    synchronized (expectedAlerts) {
+                        expectedAlerts.add(new PriceAlert(side, over, price));
+                    }
                 } catch (Exception e) {
                     System.err.printf("Error: %s\n", e.getMessage());
                     return;
