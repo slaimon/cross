@@ -26,10 +26,21 @@ public class Client {
         this.serviceName = serviceName;
         this.registryPort = registryPort;
 
-        Thread listener = new Thread(
-            new NotificationListener(8080, notifications, expectedAlerts));
-        listener.setDaemon(true);
-        listener.start();
+        Thread uniListener = new Thread(
+            new UnicastNotificationListener(8080, notifications)
+        );
+        uniListener.setDaemon(true);
+        uniListener.start();
+
+        Thread multiListener = new Thread(
+            new MulticastNotificationListener(
+                "239.0.0.0",
+                6502,
+                notifications,
+                expectedAlerts)
+        );
+        multiListener.setDaemon(true);
+        multiListener.start();
     }
 
     private static void printGreeting() {
