@@ -56,7 +56,9 @@ public class PriceAlertWorker implements Runnable {
 
     public void run() {
         try {
-            this.priceAlerts.wait();
+            synchronized (priceAlerts) {
+                this.priceAlerts.wait();
+            }
 
             int bidPrice, askPrice;
             synchronized (orderbook) {
@@ -69,6 +71,7 @@ public class PriceAlertWorker implements Runnable {
                 updatePrice(OrderSide.ask, false, askPrice);
                 updatePrice(OrderSide.bid, true, bidPrice);
                 updatePrice(OrderSide.bid, false, bidPrice);
+
             }
         } catch (InterruptedException e) {
             System.out.println("Shutting down Price Alert Worker");
