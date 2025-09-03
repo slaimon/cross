@@ -177,6 +177,31 @@ public class CommandHandler {
     }
 
     /**
+     * Invia una richiesta di cancellazione dell'ordine.
+     * @param orderID
+     * @throws AuthenticationException
+     * @throws CommunicationException
+     */
+    public void cancelOrder(int orderID)
+        throws  AuthenticationException,
+                CommunicationException
+    {
+        if (!isLoggedIn) {
+            throw new AuthenticationException("You are not logged in");
+        }
+
+        sendRequest(
+            new CancelOrderRequest(orderID)
+        );
+
+        try {
+            awaitCommandReply(CancelOrderReply.class);
+        } catch (ErrorReplyException e) {
+            throw new AuthenticationException(e.getMessage());
+        }
+    }
+
+    /**
      * Richiedi di ricevere una notifica quando è soddisfatta una certa condizione sul prezzo.
      * Se il flag `over` è true, la notifica sarà ricevuta quando il prezzo è maggiore o uguale
      * alla soglia `price`. Altrimenti, minore o uguale.

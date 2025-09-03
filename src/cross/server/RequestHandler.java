@@ -6,6 +6,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSyntaxException;
 
 import cross.exceptions.AuthenticationException;
+import cross.exceptions.CannotCancelOrderException;
 import cross.exceptions.EmptyOrderBookException;
 import cross.server.orderbook.OrderBook;
 import cross.server.orderbook.PriceAlertSet;
@@ -161,6 +162,21 @@ public class RequestHandler {
         return new OrderReply(orderId);
     }
 
+    private CancelOrderReply cancelOrder(CancelOrderRequest request) {
+        if (username == null) {
+            return new CancelOrderReply("generic error");
+        }
+
+        int id = request.getID();
+        try {
+            orderbook.cancelOrder(username, id);
+        } catch (CannotCancelOrderException e) {
+            return new CancelOrderReply("generic error");
+        }
+
+        return new CancelOrderReply("OK");
+    }
+
     /**
      * Registra l'interesse a ricevere aggiornamenti sul livello di prezzo.
      * @param request richiesta con informazioni sul livello di prezzo interessato.
@@ -190,6 +206,8 @@ public class RequestHandler {
             return updateCredentials((UpdateCredentialsRequest) request);
         if (request instanceof OrderRequest)
             return placeOrder((OrderRequest) request);
+        if (request instanceof CancelOrderRequest)
+            return cancelOrder((CancelOrderRequest) request);
         if (request instanceof PriceAlertRequest)
             return alert((PriceAlertRequest) request);
         
