@@ -66,6 +66,11 @@ public class Server {
 
         // TODO: decidere se mantenere FixedThreadPool e se sì cambiare ServerConfig
         clientHandlerPool = Executors.newFixedThreadPool(config.maxPoolSize());
+        Thread priceAlertWorker = new Thread (
+            new PriceAlertWorker(database, config)
+        );
+        priceAlertWorker.setDaemon(true);
+        priceAlertWorker.start();
     }
 	
     /**
