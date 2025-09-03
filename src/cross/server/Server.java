@@ -101,8 +101,8 @@ public class Server {
             RegistrationInterface stub =
                 (RegistrationInterface) UnicastRemoteObject.exportObject(service, 0);
 
-            Registry r = LocateRegistry.createRegistry(config.registryPort());
-            r.rebind(config.serviceName(), stub);
+            Registry r = LocateRegistry.createRegistry(config.RMIRegistryPort());
+            r.rebind(config.RMIServiceName(), stub);
         } catch (RemoteException e) {
             System.err.printf("Registration service error: %s\n", e.getMessage());
             System.exit(1);
@@ -198,8 +198,8 @@ public class Server {
             Server ready
                 registration service @ %s:%d
                 listening port %d
-            """, config.serviceName(),
-                 config.registryPort(),
+            """, config.RMIServiceName(),
+                 config.RMIRegistryPort(),
                  config.acceptPort());
         listenForNewClients();
     }

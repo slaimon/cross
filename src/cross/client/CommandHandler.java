@@ -32,10 +32,15 @@ public class CommandHandler {
      * @param registrationServiceName nome del servizio di registrazione a CROSS.
      * @param registryPort porta da cui è accessibile il registro dei servizi remoti.
      */
-    public CommandHandler(String name, int port, String registrationServiceName, int registryPort) {
+    public CommandHandler(ClientConfig config) {
         gson = new Gson();
         try {
-            messenger = new ClientMessenger(name, port, registrationServiceName, registryPort);
+            messenger = new ClientMessenger(
+                config.serverAddress(),
+                config.serverPort(),
+                config.RMIServiceName(),
+                config.RMIRegistryPort()
+            );
         } catch (CommunicationException e) {
             System.out.println("Failed to connect to CROSS.");
             System.exit(1);

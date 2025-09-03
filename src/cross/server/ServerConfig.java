@@ -1,35 +1,35 @@
 package cross.server;
 
 public class ServerConfig {
-    // RMI service config
-    private String serviceName = "RMICross";
-    private int registryPort = 14012;
-    // TCP service config
+    // RMI service
+    private String RMIServiceName = "RMICross";
+    private int RMIRegistryPort = 14012;
+    // general service
     private String hostName = "localhost";
     private int acceptPort = 64666;
-    // multicast config
+    // multicast
     private String multicastAddress = "239.0.0.0";
     private int multicastPort = 6502;
-    // threadpool config
+    // threadpool
     private int corePoolSize = 10;
     private int maxPoolSize = 10;
-    // user session config
+    // user session
     private int sessionTimeoutMinutes = 5;
-    // security config
+    // security
     private boolean hashPasswords = true; 
     private int saltLength = 16;
-    // server persistence config
+    // server persistence
     private int persistenceDelayMinutes = 1;
-    // trade notification config
+    // trade notifications
     private int notificationPort = 8080;
     private int notificationDelaySeconds = 3;
 
-    public String serviceName() {
-        return serviceName;
+    public String RMIServiceName() {
+        return RMIServiceName;
     }
 
-    public int registryPort() {
-        return registryPort;
+    public int RMIRegistryPort() {
+        return RMIRegistryPort;
     }
 
     public String hostName() {

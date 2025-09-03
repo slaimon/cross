@@ -9,10 +9,7 @@ import cross.transactions.OrderSide;
 import cross.transactions.OrderType;
 
 public class Client {
-    private String serviceName;
-    private int registryPort;
-    private String serverName;
-    private int serverPort;
+    private ClientConfig config;
 
     private CommandHandler commandHandler = null;
     private boolean shouldQuit = false;
@@ -20,22 +17,19 @@ public class Client {
     private ConcurrentLinkedQueue<String> notifications = new ConcurrentLinkedQueue<>();
     private PriceAlertSet expectedAlerts = new PriceAlertSet();
 
-    public Client(String serverName, int serverPort, String serviceName, int registryPort) {
-        this.serverName = serverName;
-        this.serverPort = serverPort;
-        this.serviceName = serviceName;
-        this.registryPort = registryPort;
-
+    public Client(ClientConfig config) {
+        this.config = config;
+        
         Thread uniListener = new Thread(
-            new UnicastNotificationListener(8080, notifications)
+            new UnicastNotificationListener(config.unicastPort(), notifications)
         );
         uniListener.setDaemon(true);
         uniListener.start();
 
         Thread multiListener = new Thread(
             new MulticastNotificationListener(
-                "239.0.0.0",
-                6502,
+                config.multicastAddress(),
+                config.multicastPort(),
                 notifications,
                 expectedAlerts)
         );
@@ -248,8 +242,7 @@ public class Client {
     }
 
     public void run() {
-        commandHandler =
-            new CommandHandler(this.serverName, this.serverPort, this.serviceName, this.registryPort);
+        commandHandler = new CommandHandler(config);
 
         printGreeting();
 

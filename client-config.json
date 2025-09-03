@@ -1,0 +1,9 @@
+{
+  "RMIServiceName": "RMICross",
+  "RMIRegistryPort": 14012,
+  "serverAddress": "localhost",
+  "serverPort": 64666,
+  "multicastAddress": "239.0.0.0",
+  "multicastPort": 6502,
+  "unicastPort": 8080
+}
