@@ -10,11 +10,6 @@ import cross.comm.notifications.PriceAlert;
  * Vedi la descrizione di PriceAlert.isImplied()
  */
 public class PriceAlertSet extends HashSet<PriceAlert> {
-    @Override
-    public synchronized boolean add(PriceAlert alert) {
-        return add(alert);
-    }
-
     /**
      * Rimuove tutti gli alert X tali che `alert` implica X.
      * @param alert aggiornamento di prezzo.

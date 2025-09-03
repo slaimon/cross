@@ -191,7 +191,9 @@ public class RequestHandler {
             return new PriceAlertReply("user not logged in");
         }
 
-        priceAlerts.add(request.getAlert());
+        synchronized (priceAlerts) {
+            priceAlerts.add(request.getAlert());
+        }
 
         return new PriceAlertReply("OK");
     }
