@@ -44,9 +44,9 @@ public class ConnectionWorker implements Runnable {
                 // questo significa che, quando il threadpool si spegne, i worker non hanno modo
                 // di chiudere la connessione in maniera "graceful" (es. invia un messaggio di errore).
                 String request = messenger.receive();
-                System.out.printf("(%s) >> %s\n", task_id, request);
+                //System.out.printf("(%s) >> %s\n", task_id, request);
                 String reply = handler.handle(request);
-                System.out.printf("(%s) << %s\n", task_id, reply);
+                //System.out.printf("(%s) << %s\n", task_id, reply);
                 messenger.send(reply);
                 if (handler.mustQuit()) {
                     System.out.printf("Task %s is finished\n", task_id);

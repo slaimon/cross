@@ -238,7 +238,7 @@ public class CommandHandler {
      * @return oggetto risposta.
      */
     private <T extends Reply> T deserialize(String reply, Class<T> replyClass) {
-        System.out.printf("Received from server: %s\n", reply);
+        //System.out.printf("Received from server: %s\n", reply);
         return gson.fromJson(reply, replyClass);
     }
 
