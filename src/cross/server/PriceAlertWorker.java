@@ -4,11 +4,11 @@ import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.net.UnknownHostException;
 
 import com.google.gson.Gson;
 
 import cross.comm.notifications.PriceAlert;
-import cross.exceptions.CommunicationException;
 import cross.server.orderbook.OrderBook;
 import cross.server.orderbook.PriceAlertSet;
 import cross.transactions.OrderSide;
@@ -23,11 +23,17 @@ public class PriceAlertWorker implements Runnable {
     public PriceAlertWorker(ServerState database, ServerConfig config) {
         this.orderbook = database.getOrderBook();
         this.priceAlerts = database.getPriceAlerts();
-        this.multicastAddress = config.getMulticastAddress();
         this.multicastPort = config.getMulticastPort();
+        try {
+            this.multicastAddress = InetAddress.getByName(config.getMulticastAddress());
+        } catch (UnknownHostException e) {
+            System.err.println("Error finding multicast address - price alert service unavailable");
+            this.multicastAddress = null;
+        }
     }
 
     private void sendMulticast(PriceAlert alert) {
+        System.out.println("Multicast Alert: " + alert.getMessage());
         String message = gson.toJson(alert);
 
         byte[] buffer = message.getBytes();
@@ -56,22 +62,26 @@ public class PriceAlertWorker implements Runnable {
 
     public void run() {
         try {
-            synchronized (priceAlerts) {
-                this.priceAlerts.wait();
+            if (multicastAddress == null) {
+                return;
             }
+            while (true) {
+                synchronized (priceAlerts) {
+                    this.priceAlerts.wait();
+                }
 
-            int bidPrice, askPrice;
-            synchronized (orderbook) {
-                askPrice = orderbook.getMarketPrice(OrderSide.ask);
-                bidPrice = orderbook.getMarketPrice(OrderSide.bid);
-            }
+                int bidPrice, askPrice;
+                synchronized (orderbook) {
+                    askPrice = orderbook.getMarketPrice(OrderSide.ask);
+                    bidPrice = orderbook.getMarketPrice(OrderSide.bid);
+                }
 
-            synchronized (priceAlerts) {
-                updatePrice(OrderSide.ask, true, askPrice);
-                updatePrice(OrderSide.ask, false, askPrice);
-                updatePrice(OrderSide.bid, true, bidPrice);
-                updatePrice(OrderSide.bid, false, bidPrice);
-
+                synchronized (priceAlerts) {
+                    updatePrice(OrderSide.ask, true, askPrice);
+                    updatePrice(OrderSide.ask, false, askPrice);
+                    updatePrice(OrderSide.bid, true, bidPrice);
+                    updatePrice(OrderSide.bid, false, bidPrice);
+                }
             }
         } catch (InterruptedException e) {
             System.out.println("Shutting down Price Alert Worker");
