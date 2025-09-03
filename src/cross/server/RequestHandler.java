@@ -159,6 +159,10 @@ public class RequestHandler {
             return new OrderReply(-1);
         }
 
+        // invia aggiornamenti sui cambiamenti di prezzo
+        synchronized (priceAlerts) {
+            priceAlerts.notify();
+        }
         return new OrderReply(orderId);
     }
 
