@@ -193,6 +193,7 @@ public class RequestHandler {
 
         synchronized (priceAlerts) {
             priceAlerts.add(request.getAlert());
+            priceAlerts.notify();
         }
 
         return new PriceAlertReply("OK");
