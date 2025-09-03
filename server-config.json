@@ -1,8 +1,10 @@
 {
   "serviceName": "RMICross",
-  "registryPort": 12120,
+  "registryPort": 14012,
   "hostName": "localhost",
-  "acceptPort": 666,
+  "acceptPort": 64666,
+  "multicastAddress": "239.0.0.0",
+  "multicastPort": 6502,
   "corePoolSize": 10,
   "maxPoolSize": 10,
   "sessionTimeoutMinutes": 5,

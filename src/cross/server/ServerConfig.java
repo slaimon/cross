@@ -3,10 +3,13 @@ package cross.server;
 public class ServerConfig {
     // RMI service config
     private String serviceName = "RMICross";
-    private int registryPort = 12120;
+    private int registryPort = 14012;
     // TCP service config
     private String hostName = "localhost";
-    private int acceptPort = 666;
+    private int acceptPort = 64666;
+    // multicast config
+    private String multicastAddress = "239.0.0.0";
+    private int multicastPort = 6502;
     // threadpool config
     private int corePoolSize = 10;
     private int maxPoolSize = 10;
@@ -35,6 +38,14 @@ public class ServerConfig {
 
     public int acceptPort() {
         return acceptPort;
+    }
+
+    public String getMulticastAddress() {
+        return multicastAddress;
+    }
+
+    public int getMulticastPort() {
+        return multicastPort;
     }
 
     public int corePoolSize() {
