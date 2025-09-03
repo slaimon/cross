@@ -13,6 +13,7 @@ import com.google.gson.Gson;
 
 import cross.comm.notifications.ClosedTradesNotification;
 import cross.comm.notifications.FailedOrdersNotification;
+import cross.comm.notifications.Notification;
 import cross.exceptions.UserNotFoundException;
 import cross.server.orderbook.OrderBook;
 import cross.transactions.FulfilledOrder;
@@ -29,6 +30,10 @@ public class NotificationWorker implements Runnable {
         this.users = database.getUserBook();
         this.orderbook = database.getOrderBook();
         this.config = config;
+    }
+
+    private void log(String username, Notification notification) {
+        System.out.println("(" + username + ") << \"" + notification.getMessage() + "\"");
     }
 
     private void sendUDP(String username, String message) {
@@ -54,6 +59,7 @@ public class NotificationWorker implements Runnable {
             address,
             port
         );
+        System.out.println(username + " << \"" + message + "\"");
 
         try (DatagramSocket client = new DatagramSocket()) {
             client.send(packet);
@@ -89,10 +95,9 @@ public class NotificationWorker implements Runnable {
             for (FulfilledOrder fo : nameTradesMap.get(name)) {
                 trades.add(new Trade(fo));
             }
-            sendUDP(
-                name,
-                gson.toJson(new ClosedTradesNotification(trades))
-            );
+            Notification notification = new ClosedTradesNotification(trades);
+            log(name, notification);
+            sendUDP(name, gson.toJson(notification));
         }
     }
 
@@ -101,10 +106,9 @@ public class NotificationWorker implements Runnable {
         Map<String,List<Order>> nameOrdersMap = splitByUsername(orders);
 
         for (String name : nameOrdersMap.keySet()) {
-            sendUDP(
-                name,
-                gson.toJson(new FailedOrdersNotification(nameOrdersMap.get(name)))
-            );
+            Notification notification = new FailedOrdersNotification(nameOrdersMap.get(name));
+            log(name, notification);
+            sendUDP(name, gson.toJson(notification));
         }
     }
 
