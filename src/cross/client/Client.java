@@ -55,6 +55,8 @@ public class Client {
                 insert "market" as the price to place a market order
             stop <buy | sell> <quantity> <price> :
                 place a stop order to buy or sell bitcoin
+            cancel <ID> :
+                cancel the order with the given ID
             logout :
                 log out
             help :
@@ -168,6 +170,20 @@ public class Client {
                 }
 
                 System.out.printf("Order placed! Order ID: %d\n", orderId);
+            }
+            case "cancel" -> {
+                checkArguments(tokens, 1);
+                int id;
+
+                try {
+                    id = Integer.valueOf(tokens[1]);
+                    this.commandHandler.cancelOrder(id);
+                } catch (Exception e) {
+                    System.err.printf("Error: %s\n", e.getMessage());
+                    return;
+                }
+
+                System.out.printf("Order %d cancelled\n", id);
             }
             case "alert" -> {
                 checkArguments(tokens, 3);
