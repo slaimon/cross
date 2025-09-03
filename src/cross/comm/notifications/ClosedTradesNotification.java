@@ -18,7 +18,8 @@ public class ClosedTradesNotification extends Notification {
     public String getMessage() {
         String msg = "Trades Completed!\n";
         for (Trade trade : trades) {
-            msg = msg + (trade.isAsk() ? "SOLD" : "BOUGHT") + " "
+            msg = msg + "ID " + trade.getId() + " | "
+                + (trade.isAsk() ? "SOLD" : "BOUGHT") + " "
                 + trade.getSize() + "mBTC at " + trade.getPrice() + "$/BTC "
                 + "(" + (trade.isAsk() ? "+" : "-")
                 + trade.getSize()*trade.getPrice()/1000.0 + "$" + ")"
