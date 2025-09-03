@@ -16,7 +16,9 @@ public class RequestDeserializer implements JsonDeserializer<Request> {
         RequestType.updateCredentials, UpdateCredentialsRequest.class,
         RequestType.insertLimitOrder, LimitOrderRequest.class,
         RequestType.insertMarketOrder, MarketOrderRequest.class,
-        RequestType.insertStopOrder, StopOrderRequest.class
+        RequestType.insertStopOrder, StopOrderRequest.class,
+        RequestType.cancelOrder, CancelOrderRequest.class,
+        RequestType.priceAlert, PriceAlertRequest.class
     );
 
     @Override
