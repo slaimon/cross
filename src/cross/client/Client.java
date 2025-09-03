@@ -25,7 +25,11 @@ public class Client {
         this.serverPort = serverPort;
         this.serviceName = serviceName;
         this.registryPort = registryPort;
-        new Thread(new NotificationListener(8080, notifications, expectedAlerts)).start();
+
+        Thread listener = new Thread(
+            new NotificationListener(8080, notifications, expectedAlerts));
+        listener.setDaemon(true);
+        listener.start();
     }
 
     private static void printGreeting() {
