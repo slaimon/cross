@@ -14,6 +14,9 @@ public class PriceAlert extends Notification {
         this.price = price;
     }
 
+    public OrderSide getSide() {
+        return side;
+    }
     public boolean isAsk() {
         return OrderSide.ask.equals(side);
     }
@@ -42,12 +45,12 @@ public class PriceAlert extends Notification {
      * @param alert aggiornamento di prezzo.
      */
     public boolean isImplied(PriceAlert alert) {
-        if (alert.isAsk() != this.isAsk())
+        if (!alert.getSide().equals(side))
             return false;
-        if (alert.isOver() != this.isOver())
+        if (alert.isOver() != over)
             return false;
         
-        if (this.isOver()) {
+        if (over) {
             return alert.getPrice() >= price;
         }
         else {
