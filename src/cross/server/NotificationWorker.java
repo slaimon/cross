@@ -59,7 +59,6 @@ public class NotificationWorker implements Runnable {
             address,
             port
         );
-        System.out.println(username + " << \"" + message + "\"");
 
         try (DatagramSocket client = new DatagramSocket()) {
             client.send(packet);

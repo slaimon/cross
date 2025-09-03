@@ -33,7 +33,7 @@ public class PriceAlertWorker implements Runnable {
     }
 
     private void sendMulticast(PriceAlert alert) {
-        System.out.println("Multicast Alert: " + alert.getMessage());
+        System.out.println("Multicast << \"" + alert.getMessage() + "\"");
         String message = gson.toJson(alert);
 
         byte[] buffer = message.getBytes();
