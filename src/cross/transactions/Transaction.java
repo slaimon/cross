@@ -46,4 +46,12 @@ public abstract class Transaction {
     public int getPrice() {
         return price;
     }
+    
+    public double getPriceDollars() {
+        return price/1000.0;
+    }
+
+    public double getVolumeDollars() {
+        return size*price/1000.0;
+    }
 }

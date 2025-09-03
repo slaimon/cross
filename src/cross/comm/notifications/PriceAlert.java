@@ -60,6 +60,6 @@ public class PriceAlert extends Notification {
 
     public String getMessage() {
         return "Price Alert: " + (isAsk() ? "ask" : "bid") + " price is now "
-            + (isOver() ? "over" : "under") + " " + price/1000.0 + " USD/BTC";
+            + (isOver() ? "over" : "under") + " $" + price/1000.0 + "/BTC";
     }
 }

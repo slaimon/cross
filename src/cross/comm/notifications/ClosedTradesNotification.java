@@ -20,9 +20,9 @@ public class ClosedTradesNotification extends Notification {
         for (Trade trade : trades) {
             msg = msg + "ID " + trade.getId() + " | "
                 + (trade.isAsk() ? "SOLD" : "BOUGHT") + " "
-                + trade.getSize() + "mBTC at " + trade.getPrice() + "$/BTC "
+                + trade.getSize() + "mBTC at $" + trade.getPriceDollars() + "/BTC "
                 + "(" + (trade.isAsk() ? "+" : "-")
-                + trade.getSize()*trade.getPrice()/1000.0 + "$" + ")"
+                + trade.getVolumeDollars() + "$" + ")"
                 + "\n";
         }
         return msg;

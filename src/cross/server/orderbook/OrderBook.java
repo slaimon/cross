@@ -229,7 +229,7 @@ public class OrderBook {
     }
 
     private String tradeStats(Trade trade) {
-        return trade.getPrice()/1000.0 + " "
+        return trade.getPriceDollars() + " "
                 + (trade.isBid() ? "UP" : "DOWN");
     }
 
