@@ -24,14 +24,14 @@ public class TradeHistoryAdapter extends TypeAdapter<TradeHistory> {
 
     @Override
     public void write(JsonWriter out, TradeHistory value) throws IOException {
-        // Only serialize the List<Trade> from getAllTrades()
+        // Serializza soltanto la lista delle transazioni
         List<Trade> trades = value.getAllTrades();
         gson.toJson(trades, new TypeToken<List<Trade>>(){}.getType(), out);
     }
 
     @Override
     public TradeHistory read(JsonReader in) throws IOException {
-        // Deserialize as List<Trade> and construct TradeHistory
+        // Deserializza la lista delle transazioni e costruisce un nuovo TradeHistory
         List<Trade> trades = gson.fromJson(in, new TypeToken<List<Trade>>(){}.getType());
         return new TradeHistory(trades);
     }
