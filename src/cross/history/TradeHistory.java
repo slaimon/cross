@@ -111,9 +111,12 @@ public class TradeHistory {
      * Calcola i dati giornalieri del mercato per la data fornita.
      * @param history storico ordini.
      * @param date data di interesse.
+     * @return un TradeDay oppure `null` se la data non contiene transazioni.
      */
     public TradeDay getTradeDay(LocalDate date) {
         NavigableSet<Trade> trades = getAllTradesFromDay(date);
+        if (trades.isEmpty())
+            return null;
         return new TradeDay(
             date, 
             trades.first().getPrice(),
@@ -123,6 +126,11 @@ public class TradeHistory {
         );
     }
 
+    /**
+     * Restituisce una lista dei dati giornalieri per il mese fornito. 
+     * @param month mese di riferimento.
+     * @return lista dei dati giornalieri.
+     */
     public List<TradeDay> getTradeMonth(YearMonth month) {
         List<TradeDay> days = new LinkedList<>();
 
@@ -130,7 +138,9 @@ public class TradeHistory {
             !date.isAfter(month.atEndOfMonth());
             date = date.plusDays(1))
         {
-            days.add(getTradeDay(date));
+            TradeDay day = getTradeDay(date);
+            if (day != null)
+                days.add(day);
         }
 
         return days;
