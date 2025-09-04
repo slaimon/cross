@@ -1,10 +1,14 @@
 package cross.client;
 
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import cross.comm.notifications.PriceAlert;
+import cross.history.TradeDay;
 import cross.server.orderbook.PriceAlertSet;
 import cross.transactions.OrderSide;
 import cross.transactions.OrderType;
@@ -18,6 +22,8 @@ public class Client {
     private MulticastNotificationListener multicastListener;
     private ConcurrentLinkedQueue<String> notifications = new ConcurrentLinkedQueue<>();
     private PriceAlertSet expectedAlerts = new PriceAlertSet();
+
+    private static DateTimeFormatter monthFormat = DateTimeFormatter.ofPattern("MMYYYY");
 
     // funzione da registrare come Shutdown Hook
     private Thread shutdown = new Thread(() -> {
@@ -231,7 +237,7 @@ public class Client {
                     boolean over = tokens[2].equals("over");
                     int price = Integer.valueOf(tokens[3]);
 
-                    this.commandHandler.alert(side, over, price);
+                    this.commandHandler.setPriceAlert(side, over, price);
                     expectedAlerts.add(new PriceAlert(side, over, price));
                 } catch (Exception e) {
                     System.err.printf("Error: %s\n", e.getMessage());
@@ -239,6 +245,24 @@ public class Client {
                 }
 
                 System.out.println("The alert was set successfully");
+            }
+            case "history" -> {
+                checkArguments(tokens, 1);
+
+                YearMonth month;
+                List<TradeDay> days;
+                try {
+                    month = YearMonth.parse(tokens[1], monthFormat);
+                    days = this.commandHandler.getPriceHistory(month);
+                } catch (Exception e) {
+                    System.err.println("Error: " + e.getMessage());
+                    return;
+                }
+
+                System.out.println("Trade history for " + month.format(monthFormat) + ":");
+                for (TradeDay day : days) {
+                    System.out.println(day);
+                }
             }
             case "logout" -> {
                 checkArguments(tokens, 0);

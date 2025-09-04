@@ -2,14 +2,14 @@ package cross.client;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
-
-import cross.exceptions.AuthenticationException;
-import cross.exceptions.CommunicationException;
+import java.time.YearMonth;
+import java.util.List;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 
 import cross.exceptions.*;
+import cross.history.TradeDay;
 import cross.transactions.*;
 import cross.comm.requests.*;
 import cross.comm.replies.*;
@@ -224,7 +224,7 @@ public class CommandHandler {
      * @throws AuthenticationException se l'utente non è loggato.
      * @throws CommunicationException se c'è stato un errore di comunicazione con il server.
      */
-    public void alert(OrderSide side, boolean over, int price)
+    public void setPriceAlert(OrderSide side, boolean over, int price)
         throws  AuthenticationException,
                 CommunicationException
     {
@@ -241,6 +241,15 @@ public class CommandHandler {
         } catch (ErrorReplyException e) {
             throw new AuthenticationException(e.getMessage());
         }
+    }
+
+    public List<TradeDay> getPriceHistory(YearMonth month)
+        throws  CommunicationException,
+                ErrorReplyException
+    {
+        sendRequest(new PriceHistoryRequest(month));
+        DataReply reply = awaitDataReply(PriceHistoryReply.class);
+        return ((PriceHistoryReply) reply).getDays();
     }
 
     /**
@@ -295,5 +304,24 @@ public class CommandHandler {
         } catch (JsonSyntaxException e) {
             throw new CommunicationException("Failed to parse the server's response");
         }
+    }
+
+    private <T extends DataReply> DataReply awaitDataReply(Class<T> replyClass)
+        throws  CommunicationException,
+                ErrorReplyException
+    {
+        DataReply reply;
+        try {
+            reply = deserialize(messenger.receive(), replyClass);
+            if (!reply.getStatus()) {
+                throw new ErrorReplyException("Server reply is empty");
+            }
+        } catch (IOException e) {
+            throw new CommunicationException(e.getMessage());
+        } catch (JsonSyntaxException e) {
+            throw new CommunicationException("Failed to parse the server's response");
+        }
+
+        return reply;
     }
 }
