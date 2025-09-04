@@ -3,7 +3,7 @@ package cross.history;
 import java.time.LocalDate;
 
 public class TradeDay {
-    private LocalDate date;
+    private String date;
     private int open;
     private int close;
     private int max;
@@ -18,7 +18,7 @@ public class TradeDay {
      * @param min prezzo minimo raggiunto.
      */
     public TradeDay(LocalDate date, int open, int close, int max, int min) {
-        this.date = date;
+        this.date = date.toString();
         this.open = open;
         this.close = close;
         this.max = max;
@@ -56,13 +56,13 @@ public class TradeDay {
     /**
      * @return data a cui si riferisce questo TradeDay.
      */
-    public LocalDate getDate() {
+    public String getDate() {
         return date;
     }
 
     @Override
     public String toString() {
-        return date.toString() + ": "
+        return date + ": "
             + "open " + open/1000.0 + " | "
             + "close " + close/1000.0 + " | "
             + "max " + max/1000.0 + " | "

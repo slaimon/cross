@@ -7,7 +7,7 @@ import cross.history.TradeDay;
 
 public class PriceHistoryReply extends DataReply {
     private List<TradeDay> days;
-    private YearMonth month;
+    private String month;
 
     /**
      * Crea una risposta di errore.
@@ -25,13 +25,13 @@ public class PriceHistoryReply extends DataReply {
     public PriceHistoryReply(List<TradeDay> days, YearMonth month) {
         this.OK = true;
         this.days = days;
-        this.month = month;
+        this.month = month.toString();
     }
 
     /**
      * @return il mese di riferimento.
      */
-    public YearMonth getMonth() {
+    public String getMonth() {
         return month;
     }
 
