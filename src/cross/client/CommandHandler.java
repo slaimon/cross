@@ -247,8 +247,20 @@ public class CommandHandler {
         throws  CommunicationException,
                 ErrorReplyException
     {
+        if (!isLoggedIn()) {
+            messenger.connect();
+        }
+
+        DataReply reply;
         sendRequest(new PriceHistoryRequest(month));
-        DataReply reply = awaitDataReply(PriceHistoryReply.class);
+        try {
+            reply = awaitDataReply(PriceHistoryReply.class);
+        } finally {
+            if (!isLoggedIn()) {
+                messenger.disconnect();
+            }
+        }
+
         return ((PriceHistoryReply) reply).getDays();
     }
 
