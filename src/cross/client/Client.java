@@ -1,5 +1,6 @@
 package cross.client;
 
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
@@ -14,27 +15,34 @@ public class Client {
     private CommandHandler commandHandler = null;
     private boolean shouldQuit = false;
 
+    private MulticastNotificationListener multicastListener;
     private ConcurrentLinkedQueue<String> notifications = new ConcurrentLinkedQueue<>();
     private PriceAlertSet expectedAlerts = new PriceAlertSet();
 
+    // funzione da registrare come Shutdown Hook
+    private Thread shutdown = new Thread(() -> {
+        if (commandHandler != null)
+            quit();
+    });
+
     public Client(ClientConfig config) {
         this.config = config;
-
-        Thread unicastListener = new Thread(
-            new UnicastNotificationListener(config.unicastPort(), notifications)
-        );
-        unicastListener.setDaemon(true);
-        unicastListener.start();
-
-        Thread multicastListener = new Thread(
+        this.multicastListener =
             new MulticastNotificationListener(
                 config.multicastAddress(),
                 config.multicastPort(),
                 notifications,
-                expectedAlerts)
+                expectedAlerts);
+        
+        Thread multicastListenerThread = new Thread(multicastListener);
+        multicastListenerThread.start();
+
+        Thread unicastListenerThread = new Thread(
+            new UnicastNotificationListener(config.unicastPort(), notifications)
         );
-        multicastListener.setDaemon(true);
-        multicastListener.start();
+        unicastListenerThread.setDaemon(true);
+        unicastListenerThread.start();
+
     }
 
     private static void printGreeting() {
@@ -87,6 +95,7 @@ public class Client {
         """);
     }
 
+    // Controlla che il numero di argomenti forniti sia corretto.
     private void checkArguments(String[] tokens, int arity) 
         throws IllegalArgumentException
     {
@@ -110,14 +119,22 @@ public class Client {
         }
     }
 
+    private void quit() {
+        if(commandHandler.isLoggedIn()) {
+            logout();
+        }
+        this.shouldQuit = true;
+        multicastListener.shutdown();
+    }
+
     private void executeCommand(String command)
         throws  IllegalArgumentException
     {
-        command = command.trim();
+        command = command.trim().toLowerCase();
         if (command.length() == 0)
             return;
-            String[] tokens = command.split("\\s+");
         
+        String[] tokens = command.split("\\s+");
         String op = tokens[0];
         switch(op) {
             case "login" -> {
@@ -166,7 +183,7 @@ public class Client {
                     if (op.equals("stop")) {
                         type = OrderType.stop;
                         price = Integer.valueOf(tokens[3]);
-                    } else if (tokens[3].toLowerCase().equals("market")) {
+                    } else if (tokens[3].equals("market")) {
                         type = OrderType.market;
                         price = -1;
                     } else {
@@ -202,7 +219,6 @@ public class Client {
             case "alert" -> {
                 checkArguments(tokens, 3);
 
-                tokens[2] = tokens[2].toLowerCase();
                 if (!tokens[2].equals("over") &&
                     !tokens[2].equals("under"))
                 {
@@ -226,18 +242,12 @@ public class Client {
             }
             case "logout" -> {
                 checkArguments(tokens, 0);
-
                 logout();
-
                 System.out.println("You are now logged out");
             }
             case "exit", "quit" -> {
                 checkArguments(tokens, 0);
-
-                if(this.commandHandler.isLoggedIn()) {
-                    this.logout();
-                }
-                this.shouldQuit = true;
+                quit();
             }
             case "help" -> {
                 printUsage();
@@ -256,6 +266,7 @@ public class Client {
     }
 
     public void run() {
+        Runtime.getRuntime().addShutdownHook(shutdown);
         commandHandler = new CommandHandler(config);
 
         printGreeting();
@@ -273,6 +284,8 @@ public class Client {
                 executeCommand(inputScanner.next());
             } catch (IllegalArgumentException e) {
                 System.out.printf("Error: %s\n", e.getMessage());
+            } catch (NoSuchElementException e) {
+                break;
             }
         }
         
