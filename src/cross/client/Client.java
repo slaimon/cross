@@ -23,7 +23,7 @@ public class Client {
     private ConcurrentLinkedQueue<String> notifications = new ConcurrentLinkedQueue<>();
     private PriceAlertSet expectedAlerts = new PriceAlertSet();
 
-    private static DateTimeFormatter monthFormat = DateTimeFormatter.ofPattern("MMYYYY");
+    private static DateTimeFormatter monthFormat = DateTimeFormatter.ofPattern("MM-yyyy");
 
     // funzione da registrare come Shutdown Hook
     private Thread shutdown = new Thread(() -> {
@@ -93,7 +93,7 @@ public class Client {
                 Cancel the order with the given ID
             history  <month>  :
                 Get the price history for the given month.
-                Format date as MMYYYY.
+                Format date as MM-YYYY.
 
         [ OTHER ]
         

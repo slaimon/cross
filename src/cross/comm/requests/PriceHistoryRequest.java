@@ -5,7 +5,7 @@ import java.time.format.DateTimeFormatter;
 
 public class PriceHistoryRequest extends Request {
     private static DateTimeFormatter format =
-        DateTimeFormatter.ofPattern("MMYYYY");
+        DateTimeFormatter.ofPattern("MM-yyyy");
      
     class PriceHistoryParams extends RequestParams {
         public String month;
