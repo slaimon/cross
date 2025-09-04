@@ -67,13 +67,13 @@ public class Client {
         [ ACCOUNT MANAGEMENT ]
 
             register  <username>  <password>  :
-                register with new credentials
+                Register with new credentials.
             update  <username>  <current_password>  <new_password>  :
-                update credentials
+                Update credentials.
             login  <username>  <password>  :
-                log in using your credentials
+                Log in using your credentials.
             logout  :
-                log out
+                Log out.
         
         [ FINANCE ]
             
@@ -82,22 +82,25 @@ public class Client {
         "buy 150mBTC at a unit price of $10.00/BTC".
         
             alert  <buy | sell>  <over | under>  <price>  :
-                receive an alert when the buy/sell price is over/under
-                a certain threshold
+                Receive an alert when the buy/sell price is over/under
+                a certain threshold.
             order  <buy | sell>  <quantity>  <price>  :
-                place an order to buy or sell bitcoin
-                insert "market" as the price to place a market order
+                Place an order to buy or sell bitcoin.
+                Insert "market" as the price to place a market order.
             stop  <buy | sell>  <quantity>  <price>  :
-                place a stop order to buy or sell bitcoin
+                Place a stop order to buy or sell bitcoin
             cancel  <ID>  :
-                cancel the order with the given ID
+                Cancel the order with the given ID
+            history  <month>  :
+                Get the price history for the given month.
+                Format date as MMYYYY.
 
         [ OTHER ]
         
             help  :
-                print this message
+                Print this message.
             exit | quit  :
-                log out and quit
+                Log out and quit
         """);
     }
 
