@@ -253,7 +253,10 @@ public class Client {
         
         while(!this.shouldQuit) {
             checkNotifications();
-            System.out.print("> ");
+            if (commandHandler.isLoggedIn())
+                System.out.print(commandHandler.getUsername()+" > ");
+            else
+                System.out.print("> ");
             try {
                 executeCommand(inputScanner.next());
             } catch (IllegalArgumentException e) {

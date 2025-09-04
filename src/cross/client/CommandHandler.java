@@ -21,7 +21,7 @@ import cross.comm.replies.*;
  * e comunica al client l'esito dell'operazione.
  */
 public class CommandHandler {
-    private boolean isLoggedIn = false;
+    private String username = null;
     private Gson gson;
     private ClientMessenger messenger;
 
@@ -51,7 +51,14 @@ public class CommandHandler {
      * @return true sse l'utente è loggato.
      */
     public boolean isLoggedIn() {
-        return isLoggedIn;
+        return (username != null);
+    }
+
+    /**
+     * @return username con cui l'utente è loggato, oppure `null` se non è loggato.
+     */
+    public String getUsername() {
+        return username;
     }
 
     /**
@@ -86,7 +93,7 @@ public class CommandHandler {
         throws  AuthenticationException,
                 CommunicationException
     {
-        if (isLoggedIn) {
+        if (isLoggedIn()) {
             throw new AuthenticationException("Cannot update credentials while logged in");
         }
         
@@ -115,7 +122,7 @@ public class CommandHandler {
         throws  AuthenticationException,
                 CommunicationException
     {
-        if (isLoggedIn) {
+        if (isLoggedIn()) {
             throw new AuthenticationException("User is already logged in");
         }
 
@@ -128,7 +135,7 @@ public class CommandHandler {
             throw new AuthenticationException(e.getMessage());
         }
 
-        isLoggedIn = true;
+        this.username = username;
     }
 
     /**
@@ -140,7 +147,7 @@ public class CommandHandler {
         throws  AuthenticationException,
                 CommunicationException
     {
-        if (!isLoggedIn) {
+        if (!isLoggedIn()) {
             throw new AuthenticationException("You are not logged in");
         }
 
@@ -152,7 +159,7 @@ public class CommandHandler {
         }
 
         messenger.disconnect();
-        isLoggedIn = false;
+        this.username = null;
     }
 
     public int order(OrderType type, OrderSide side, int size, int price)
@@ -160,7 +167,7 @@ public class CommandHandler {
                 CommunicationException,
                 OrderException
     {
-        if (!isLoggedIn) {
+        if (!isLoggedIn()) {
             throw new AuthenticationException("You are not logged in");
         }
 
@@ -191,7 +198,7 @@ public class CommandHandler {
         throws  AuthenticationException,
                 CommunicationException
     {
-        if (!isLoggedIn) {
+        if (!isLoggedIn()) {
             throw new AuthenticationException("You are not logged in");
         }
 
@@ -221,7 +228,7 @@ public class CommandHandler {
         throws  AuthenticationException,
                 CommunicationException
     {
-        if (!isLoggedIn) {
+        if (!isLoggedIn()) {
             throw new AuthenticationException("You need to be logged in");
         }
 
