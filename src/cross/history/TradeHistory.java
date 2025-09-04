@@ -3,6 +3,7 @@ package cross.history;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedList;
@@ -78,6 +79,28 @@ public class TradeHistory {
      */
     public void add(Trade trade) {
         history.add(trade);
+    }
+
+    /**
+     * Aggiungi una collezione di nuove transazioni.
+     * @param trades transazioni da aggiungere.
+     */
+    public void addAll(Collection<Trade> trades) {
+        history.addAll(trades);
+    }
+
+    /**
+     * @return la transazione più recente.
+     */
+    public Trade getLast() {
+        return history.last();
+    }
+
+    /**
+     * @return true sse lo storico è vuoto.
+     */
+    public boolean isEmpty() {
+        return history.isEmpty();
     }
 
     public NavigableSet<Trade> getAllTradesFromDay(LocalDate date) {
