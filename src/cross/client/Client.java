@@ -19,22 +19,22 @@ public class Client {
 
     public Client(ClientConfig config) {
         this.config = config;
-        
-        Thread uniListener = new Thread(
+
+        Thread unicastListener = new Thread(
             new UnicastNotificationListener(config.unicastPort(), notifications)
         );
-        uniListener.setDaemon(true);
-        uniListener.start();
+        unicastListener.setDaemon(true);
+        unicastListener.start();
 
-        Thread multiListener = new Thread(
+        Thread multicastListener = new Thread(
             new MulticastNotificationListener(
                 config.multicastAddress(),
                 config.multicastPort(),
                 notifications,
                 expectedAlerts)
         );
-        multiListener.setDaemon(true);
-        multiListener.start();
+        multicastListener.setDaemon(true);
+        multicastListener.start();
     }
 
     private static void printGreeting() {
@@ -96,13 +96,6 @@ public class Client {
         } catch (Exception e) {
             System.err.printf("Error: %s\n", e.getMessage());
         }
-    }
-
-    private void quit() {
-        if(this.commandHandler.isLoggedIn()) {
-            this.logout();
-        }
-        this.shouldQuit = true;
     }
 
     private void executeCommand(String command)
@@ -220,23 +213,32 @@ public class Client {
                 System.out.println("The alert was set successfully");
             }
             case "logout" -> {
+                checkArguments(tokens, 0);
+
                 logout();
+
+                System.out.println("You are now logged out");
             }
             case "exit", "quit" -> {
-                quit();
+                checkArguments(tokens, 0);
+
+                if(this.commandHandler.isLoggedIn()) {
+                    this.logout();
+                }
+                this.shouldQuit = true;
             }
             case "help" -> {
                 printUsage();
             }
             default -> {
-                System.out.printf("Error: unrecognized operation \"%s\"\n", op);
+                System.out.printf("Error: unrecognized command \"%s\"\n", op);
             }
         }
     }
 
     private void checkNotifications() {
         while (!notifications.isEmpty()) {
-            System.out.println("----------------");
+            System.out.println("New notification:");
             System.out.print(notifications.poll());
         }
     }
