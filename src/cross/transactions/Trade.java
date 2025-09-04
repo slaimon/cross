@@ -8,6 +8,14 @@ public class Trade extends Transaction {
     protected long timestamp;
 
     /**
+     * Costruttore utile a creare transazioni fittizie (dummy) da usare negli algoritmi.
+     */
+    public Trade(int id, long timestamp) {
+        this.id = id;
+        this.timestamp = timestamp;
+    }
+
+    /**
      * Crea un Trade per annotare una transazione appena finalizzata.
      */
     public Trade(int id, OrderSide side, OrderType type, int size, int price) {
