@@ -1,5 +1,8 @@
 package cross.server;
 
+import java.time.YearMonth;
+import java.util.List;
+
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
@@ -8,6 +11,7 @@ import com.google.gson.JsonSyntaxException;
 import cross.exceptions.AuthenticationException;
 import cross.exceptions.CannotCancelOrderException;
 import cross.exceptions.EmptyOrderBookException;
+import cross.history.TradeDay;
 import cross.server.orderbook.OrderBook;
 import cross.server.orderbook.PriceAlertSet;
 import cross.comm.Message;
@@ -200,6 +204,20 @@ public class RequestHandler {
     }
 
     /**
+     * Restituisce lo storico dei prezzi per il mese richiesto.
+     * @param request richiesta contenente un mese di riferimento.
+     * @return dati del mese di riferimento.
+     */
+    private PriceHistoryReply getPriceHistory(PriceHistoryRequest request) {
+        YearMonth month = request.getMonth();
+        List<TradeDay> days = orderbook.getHistory().getTradeMonth(month);
+        if (username == null) {
+            this.mustQuit = true;
+        }
+        return new PriceHistoryReply(days, month);
+    }
+
+    /**
      * Esegue la richiesta e restituisce la risposta corrispondente per il client.
      * @param request richiesta da eseguire.
      * @return risposta da inviare al client.
@@ -217,6 +235,8 @@ public class RequestHandler {
             return cancelOrder((CancelOrderRequest) request);
         if (request instanceof PriceAlertRequest)
             return alert((PriceAlertRequest) request);
+        if (request instanceof PriceHistoryRequest)
+            return getPriceHistory((PriceHistoryRequest) request);
         
         String operation = request.getRequestType().toString();
         return new ErrorReply("Unimplemented operation \"" + operation + "\"");
