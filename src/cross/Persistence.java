@@ -4,6 +4,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.Writer;
+import java.lang.reflect.Type;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -46,6 +47,7 @@ public final class Persistence {
      * @param adapter adattatore da utilizzare per la classe.
      * @return l'oggetto caricato.
      * @throws IOException se ci sono errori nella lettura da file.
+     * @throws JsonSyntaxException se la sintassi del file è errata.
      */
     public static <T> T loadObject(String filename, Class<T> classOfT, TypeAdapter<T> adapter)
         throws  IOException,
@@ -58,9 +60,27 @@ public final class Persistence {
     /**
      * Carica un oggetto da file.
      * @param filename nome del file.
+     * @param type tipo dinamico dell'oggetto da caricare.
+     * @return l'oggetto caricato.
+     * @throws IOException se ci sono errori nella lettura del file.
+     * @throws JsonSyntaxException se la sintassi del file è errata.
+     */
+    public static <T> T loadObject(String filename, Type type)
+        throws  IOException,
+                JsonSyntaxException
+    {
+        try (JsonReader reader = new JsonReader(new FileReader(filename))) {
+            return (new Gson()).fromJson(reader, type);
+        }
+    }
+
+    /**
+     * Carica un oggetto da file.
+     * @param filename nome del file.
      * @param classOfT classe dell'oggetto da caricare.
      * @return l'oggetto caricato.
      * @throws IOException se ci sono errori nella lettura da file.
+     * @throws JsonSyntaxException se la sintassi del file è errata.
      */
     public static <T> T loadObject(String filename, Class<T> classOfT) 
         throws  IOException,
