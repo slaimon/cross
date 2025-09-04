@@ -22,7 +22,6 @@ import java.rmi.server.*;
 import cross.exceptions.CommunicationException;
 import cross.history.TradeHistory;
 import cross.history.TradeHistoryAdapter;
-import cross.history.TradeHistoryDeserializer;
 import cross.server.persistence.PersistenceWorker;
 import cross.server.persistence.UserBookDeserializer;
 import cross.RegistrationInterface;
@@ -33,11 +32,13 @@ public class Server {
     // nomi file di persistenza
     private static String CONFIG_FILENAME = "server-config.json";
     private static String DATABASE_FILENAME = "server-database.json";
+    private static String OLD_HISTORY_FILENAME = "storicoOrdini.json";
 
     private ServerConfig config;
     private ServerState database;
-    private String path_config;
+    private String serverDirectory;
     private String path_database;
+    private String path_config;
 
     private ExecutorService clientHandlerPool;
     private PersistenceWorker persistenceWorker = null;
@@ -62,10 +63,11 @@ public class Server {
      * @param serverDirectory directory dove si trovano i file di persistenza.
      */
     public Server(String serverDirectory) {
+        this.serverDirectory = serverDirectory;
         this.path_config = serverDirectory + "/" + CONFIG_FILENAME;
         this.path_database = serverDirectory + "/" + DATABASE_FILENAME;
-        this.config = loadConfig(path_config);
-        this.database = loadState(path_database, config);
+        this.config = loadConfig();
+        this.database = loadState(config);
 
         // TODO: decidere se mantenere FixedThreadPool e se sì cambiare ServerConfig
         clientHandlerPool = Executors.newFixedThreadPool(config.maxPoolSize());
@@ -143,20 +145,20 @@ public class Server {
      * @param filename percorso e nome del file di configurazione. 
      * @return configurazione del server.
      */
-    private ServerConfig loadConfig(String filename) {
+    private ServerConfig loadConfig() {
         try {
-            System.out.printf("Loading configuration from %s\n", filename);
-            return Persistence.loadObject(filename, ServerConfig.class);
+            System.out.printf("Loading configuration from %s\n", path_config);
+            return Persistence.loadObject(path_config, ServerConfig.class);
         } catch (IOException | JsonSyntaxException e) {
-            System.err.printf("WARNING: Failed to load configuration file %s\n", filename);
+            System.err.printf("WARNING: Failed to load configuration file %s\n", path_config);
             System.err.println(e.getMessage());
             System.err.println("Falling back to default settings");
 
             ServerConfig config = new ServerConfig();
             try {
-                Persistence.saveObject(filename, config);
+                Persistence.saveObject(path_config, config);
             } catch (IOException e1) {
-                System.err.printf("Failed to save default settings to file %s\n", filename);
+                System.err.printf("Failed to save default settings to file %s\n", path_config);
             }
             return config;
         }
@@ -168,7 +170,7 @@ public class Server {
      * @param config configurazione del server.
      * @return database del server.
      */
-    private ServerState loadState(String filename, ServerConfig config) {
+    private ServerState loadState(ServerConfig config) {
         Gson gson = new GsonBuilder()
                             .registerTypeAdapter(
                                 UserBook.class,
@@ -177,19 +179,36 @@ public class Server {
                                 TradeHistory.class,
                                 new TradeHistoryAdapter())
                             .create();
+
+        ServerState database;
         try {
-            System.out.printf("Loading database from %s\n", filename);
-            return Persistence.loadObject(
-                            filename,
+            System.out.printf("Loading database from %s\n", path_database);
+            database = Persistence.loadObject(
+                            path_database,
                             ServerState.class,
                             gson);
         } catch (IOException | JsonSyntaxException e) {
-            System.err.printf("WARNING: Failed to load database file %s\n", filename);
+            System.err.printf("WARNING: Failed to load database file %s\n", path_database);
             System.err.println(e.getMessage());
             System.err.println("Creating an empty database");
 
-            return new ServerState(config);
+            database = new ServerState(config);
         }
+
+        // aggiungiamo i dati storici presenti in storicoOrdini.json
+        TradeHistory oldHistory;
+        String old_path = serverDirectory + "/" + OLD_HISTORY_FILENAME;
+        try{
+            oldHistory = Persistence.loadObject(
+                old_path,
+                TradeHistory.class,
+                gson);
+            database.setOldHistory(oldHistory);
+        } catch(IOException | JsonSyntaxException e) {
+            System.err.println("WARNING: Failed to load historical data: " + e.getMessage());
+        }
+
+        return database;
     }
 
     /**

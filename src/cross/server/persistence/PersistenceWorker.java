@@ -9,6 +9,7 @@ import cross.Persistence;
 import cross.history.TradeHistory;
 import cross.history.TradeHistoryAdapter;
 import cross.server.ServerState;
+import cross.server.ServerStateSerializer;
 
 /**
  * Un PersistenceWorker si occupa di serializzare su file lo stato interno del server
@@ -18,6 +19,7 @@ public class PersistenceWorker implements Runnable {
     private Gson gson =
         new GsonBuilder()
             .setPrettyPrinting()
+            .registerTypeAdapter(ServerState.class, new ServerStateSerializer())
             .registerTypeAdapter(TradeHistory.class, new TradeHistoryAdapter())
             .create();
 
