@@ -145,4 +145,8 @@ public class TradeHistory {
 
         return days;
     }
+
+    public List<Trade> getAllTrades() {
+        return new LinkedList<>(history);
+    }
 }
