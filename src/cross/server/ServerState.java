@@ -1,5 +1,6 @@
 package cross.server;
 
+import cross.history.TradeHistory;
 import cross.server.orderbook.OrderBook;
 import cross.server.orderbook.PriceAlertSet;
 
@@ -14,6 +15,7 @@ public class ServerState {
     private UserBook userbook;
     private OrderBook orderbook;
     private PriceAlertSet priceAlerts;
+    private TradeHistory oldHistory; // non deve essere serializzato
     
     /**
      * Crea un nuovo database vuoto.
@@ -23,6 +25,7 @@ public class ServerState {
         this.userbook = new UserBook(config);
         this.orderbook = new OrderBook();
         this.priceAlerts = new PriceAlertSet();
+        this.oldHistory = new TradeHistory();
     }
 
     public UserBook getUserBook() {
@@ -35,5 +38,13 @@ public class ServerState {
 
     public PriceAlertSet getPriceAlerts() {
         return priceAlerts;
+    }
+
+    public void setOldHistory(TradeHistory history) {
+        this.oldHistory = history;
+    }
+
+    public TradeHistory getOldHistory() {
+        return oldHistory;
     }
 }
