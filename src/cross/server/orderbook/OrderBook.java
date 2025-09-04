@@ -9,11 +9,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import cross.exceptions.CannotCancelOrderException;
 import cross.exceptions.EmptyOrderBookException;
+import cross.history.TradeHistory;
 import cross.transactions.*;
 
 public class OrderBook {
     // Mantiene uno storico anonimo di ordini evasi da tempo.
-    private List<Trade> history = new LinkedList<>();
+    private TradeHistory history = new TradeHistory();
 
     // Lista di ordini evasi di recente, i cui utenti non sono ancora stati notificati.
     private List<FulfilledOrder> recent = new LinkedList<>();
@@ -49,7 +50,7 @@ public class OrderBook {
         }
         int lastId = usedIds.last();
         this.progressiveId = new AtomicInteger(lastId+1);
-        this.history = history;
+        this.history = new TradeHistory(history);
     }
 
     /**
@@ -233,8 +234,8 @@ public class OrderBook {
                 + (trade.isBid() ? "UP" : "DOWN");
     }
 
-    public void printHistory() {
-        System.out.print(history);
+    public TradeHistory getHistory() {
+        return history;
     } 
 
     @Override
