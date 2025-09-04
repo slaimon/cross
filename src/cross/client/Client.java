@@ -50,27 +50,39 @@ public class Client {
 
     private static void printUsage() {
         System.out.print("""
-            register <username> <password> :
+        [ ACCOUNT MANAGEMENT ]
+
+            register  <username>  <password>  :
                 register with new credentials
-            update <username> <current_password> <new_password> :
+            update  <username>  <current_password>  <new_password>  :
                 update credentials
-            login <username> <password> :
+            login  <username>  <password>  :
                 log in using your credentials
-            alert <buy | sell> <over | under> <price>:
+            logout  :
+                log out
+        
+        [ FINANCE ]
+            
+        IMPORTANT: in the following commands, price fields should always
+        be expressed in thousandths, e.g.: "order buy 150 10000" means:
+        "buy 150mBTC at a unit price of $10.00/BTC".
+        
+            alert  <buy | sell>  <over | under>  <price>  :
                 receive an alert when the buy/sell price is over/under
                 a certain threshold
-            order <buy | sell> <quantity> <price> :
+            order  <buy | sell>  <quantity>  <price>  :
                 place an order to buy or sell bitcoin
                 insert "market" as the price to place a market order
-            stop <buy | sell> <quantity> <price> :
+            stop  <buy | sell>  <quantity>  <price>  :
                 place a stop order to buy or sell bitcoin
-            cancel <ID> :
+            cancel  <ID>  :
                 cancel the order with the given ID
-            logout :
-                log out
-            help :
+
+        [ OTHER ]
+        
+            help  :
                 print this message
-            exit | quit :
+            exit | quit  :
                 log out and quit
         """);
     }
