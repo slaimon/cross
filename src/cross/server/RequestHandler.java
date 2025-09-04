@@ -12,7 +12,6 @@ import cross.exceptions.AuthenticationException;
 import cross.exceptions.CannotCancelOrderException;
 import cross.exceptions.EmptyOrderBookException;
 import cross.history.TradeDay;
-import cross.server.orderbook.OrderBook;
 import cross.server.orderbook.PriceAlertSet;
 import cross.comm.Message;
 import cross.comm.replies.*;
@@ -24,9 +23,7 @@ import cross.comm.requests.*;
  *      - eseguire le richieste che essi contengono
  */
 public class RequestHandler {
-    private UserBook users;
-    private OrderBook orderbook;
-    private PriceAlertSet priceAlerts;
+    private ServerState database;
     
     private static Gson gson;
     static {
@@ -43,9 +40,7 @@ public class RequestHandler {
      * @param database stato interno del server.
      */
     public RequestHandler(ServerState database) {
-        this.users = database.getUserBook();
-        this.orderbook = database.getOrderBook();
-        this.priceAlerts = database.getPriceAlerts();
+        this.database = database;
     }
 
     /**
@@ -94,7 +89,7 @@ public class RequestHandler {
             return new LoginReply("user already logged in");
 
         username = request.getUsername();
-        if (!users.testPassword(username, request.getPassword())) {
+        if (!database.getUserBook().testPassword(username, request.getPassword())) {
             this.mustQuit = true;
             return new LoginReply("credentials mismatch or invalid username");
         }
@@ -131,9 +126,12 @@ public class RequestHandler {
             return new UpdateCredentialsReply("new password equal to old password");
         
         try {
-            users.setNewPassword(request.getUsername(),
-                                 request.getOldPassword(),
-                                 request.getNewPassword());
+            database.getUserBook()
+                        .setNewPassword(
+                            request.getUsername(),
+                            request.getOldPassword(),
+                            request.getNewPassword()
+                        );
             return new UpdateCredentialsReply("OK");
         } catch(AuthenticationException e) {
             return new UpdateCredentialsReply("credentials mismatch or invalid username");
@@ -152,18 +150,20 @@ public class RequestHandler {
 
         int orderId = -1;
         try {
-            orderId = orderbook.placeOrder(
-                username,
-                request.getSide(),
-                request.getType(),
-                request.getSize(),
-                request.getPrice()
-            );
+            orderId = database.getOrderBook()
+                .placeOrder(
+                    username,
+                    request.getSide(),
+                    request.getType(),
+                    request.getSize(),
+                    request.getPrice()
+                );
         } catch (EmptyOrderBookException e) {
             return new OrderReply(-1);
         }
 
         // invia aggiornamenti sui cambiamenti di prezzo
+        PriceAlertSet priceAlerts = database.getPriceAlerts();
         synchronized (priceAlerts) {
             priceAlerts.notify();
         }
@@ -177,7 +177,7 @@ public class RequestHandler {
 
         int id = request.getID();
         try {
-            orderbook.cancelOrder(username, id);
+            database.getOrderBook().cancelOrder(username, id);
         } catch (CannotCancelOrderException e) {
             return new CancelOrderReply("generic error");
         }
@@ -195,6 +195,7 @@ public class RequestHandler {
             return new PriceAlertReply("user not logged in");
         }
 
+        PriceAlertSet priceAlerts = database.getPriceAlerts();
         synchronized (priceAlerts) {
             priceAlerts.add(request.getAlert());
             priceAlerts.notify();
@@ -210,7 +211,8 @@ public class RequestHandler {
      */
     private PriceHistoryReply getPriceHistory(PriceHistoryRequest request) {
         YearMonth month = request.getMonth();
-        List<TradeDay> days = orderbook.getHistory().getTradeMonth(month);
+        List<TradeDay> days = database.getOrderBook().getHistory().getTradeMonth(month);
+        days.addAll(database.getOldHistory().getTradeMonth(month));
         if (username == null) {
             this.mustQuit = true;
         }
