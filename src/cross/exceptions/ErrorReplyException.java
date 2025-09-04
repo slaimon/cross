@@ -8,6 +8,10 @@ import cross.comm.replies.ErrorReply;
  * una risposta contenente un codice di errore.
  */
 public class ErrorReplyException extends Exception {
+
+    public ErrorReplyException(String msg) {
+        super(msg);
+    }
         
     public ErrorReplyException(ErrorReply reply) {
         super("Server response: " + reply.getErrorMessage());
