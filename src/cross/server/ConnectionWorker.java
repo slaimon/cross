@@ -55,6 +55,7 @@ public class ConnectionWorker implements Runnable {
             }
         } catch (Exception e) {
             System.err.printf("%s: %s\n", task_id, e.getMessage());
+            e.printStackTrace();
         } finally {
             try {
                 System.out.printf("Closing connection at %s\n", task_id);
