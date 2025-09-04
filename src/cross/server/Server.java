@@ -20,6 +20,9 @@ import java.rmi.registry.Registry;
 import java.rmi.server.*;
 
 import cross.exceptions.CommunicationException;
+import cross.history.TradeHistory;
+import cross.history.TradeHistoryAdapter;
+import cross.history.TradeHistoryDeserializer;
 import cross.server.persistence.PersistenceWorker;
 import cross.server.persistence.UserBookDeserializer;
 import cross.RegistrationInterface;
@@ -170,6 +173,9 @@ public class Server {
                             .registerTypeAdapter(
                                 UserBook.class,
                                 new UserBookDeserializer(config))
+                            .registerTypeAdapter(
+                                TradeHistory.class,
+                                new TradeHistoryAdapter())
                             .create();
         try {
             System.out.printf("Loading database from %s\n", filename);
