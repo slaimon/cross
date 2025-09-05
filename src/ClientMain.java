@@ -28,7 +28,7 @@ public class ClientMain {
     }
 
     public static void main (String[] args) {
-        ClientConfig config = loadConfig("../client-config.json");
+        ClientConfig config = loadConfig("./client-config.json");
         Client client = new Client(config);
         client.run();
     }
