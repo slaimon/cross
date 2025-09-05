@@ -19,7 +19,6 @@ public class Client {
     private CommandHandler commandHandler = null;
     private boolean shouldQuit = false;
 
-    private MulticastNotificationListener multicastListener;
     private ConcurrentLinkedQueue<String> notifications = new ConcurrentLinkedQueue<>();
     private PriceAlertSet expectedAlerts = new PriceAlertSet();
 
@@ -33,21 +32,22 @@ public class Client {
 
     public Client(ClientConfig config) {
         this.config = config;
-        this.multicastListener =
+        
+        Thread multicastListener = new Thread(
             new MulticastNotificationListener(
                 config.multicastAddress(),
                 config.multicastPort(),
                 notifications,
-                expectedAlerts);
-        
-        Thread multicastListenerThread = new Thread(multicastListener);
-        multicastListenerThread.start();
+                expectedAlerts)
+        );
+        multicastListener.setDaemon(true);
+        multicastListener.start();
 
-        Thread unicastListenerThread = new Thread(
+        Thread unicastListener = new Thread(
             new UnicastNotificationListener(config.unicastPort(), notifications)
         );
-        unicastListenerThread.setDaemon(true);
-        unicastListenerThread.start();
+        unicastListener.setDaemon(true);
+        unicastListener.start();
 
     }
 
@@ -133,7 +133,6 @@ public class Client {
             logout();
         }
         this.shouldQuit = true;
-        multicastListener.shutdown();
     }
 
     private void executeCommand(String command)
@@ -288,7 +287,7 @@ public class Client {
     private void checkNotifications() {
         while (!notifications.isEmpty()) {
             System.out.println("New notification:");
-            System.out.print(notifications.poll());
+            System.out.println(notifications.poll());
         }
     }
 

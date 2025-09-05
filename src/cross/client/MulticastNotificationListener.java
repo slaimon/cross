@@ -3,9 +3,7 @@ package cross.client;
 import java.io.IOException;
 import java.net.DatagramPacket;
 import java.net.InetAddress;
-import java.net.InetSocketAddress;
 import java.net.MulticastSocket;
-import java.net.NetworkInterface;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import com.google.gson.JsonSyntaxException;
@@ -20,9 +18,6 @@ public class MulticastNotificationListener extends NotificationListener {
     private PriceAlertSet expectedAlerts;
     private MulticastSocket socket = null;
     private InetAddress address = null;
-
-    InetSocketAddress group = null;
-    NetworkInterface nif = null;
 
     /**
      * Crea un Listener che si iscrive al gruppo multicast specificato e attende aggiornamenti di prezzo.
@@ -53,39 +48,17 @@ public class MulticastNotificationListener extends NotificationListener {
         joinGroup();
     }
 
-    private void setInactive(String msg) {
-        queue.add("Error joining multicast group: " + msg);
-        this.quit = true;
-    }
-    
     private void joinGroup() {        
         try {
-            group = new InetSocketAddress(address, port);
-            nif = NetworkInterface.getByInetAddress(
-                InetAddress.getLoopbackAddress()
-            );
-            socket.joinGroup(group, nif);
+            socket.joinGroup(address);
         } catch (IOException e) {
             setInactive(e.getMessage());
             return;
         }
     }
-
-    private void leaveGroup() {
-        try {
-            socket.leaveGroup(group, nif);
-        } catch (IOException e) {
-            System.err.println("Error leaving multicast group: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Lascia il gruppo multicast e termina il Listener
-     */
-    public void shutdown() {
-        if (socket != null) {
-            leaveGroup();
-        }
+        
+    private void setInactive(String msg) {
+        queue.add("Error joining multicast group: " + msg);
         this.quit = true;
     }
 
@@ -125,7 +98,6 @@ public class MulticastNotificationListener extends NotificationListener {
             }
         } catch (IOException e) {
             fatalError(e.getMessage());
-            leaveGroup();
         }
     }
 }
