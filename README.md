@@ -116,3 +116,29 @@ I thread attivati dal server sono invece i seguenti:
 - `PriceAlertWorker`: appena creato, si pone in attesa sul monitor della struttura `PriceAlertSet` del server. Ogni volta che viene piazzato un ordine, questo thread viene risvegliato ed invia aggiornamenti al gruppo multicast, se necessario.
 
 - Un `FixedThreadPool` di 10 thread (valore default) che esegue i `ConnectionWorker`.
+
+
+
+## 4 - Strutture dati e sincronizzazione
+
+La struttura più complessa che ho definito è la classe `OrderBook`. Essa contiene:
+
+- Una struttura `TradeHistory` (di fatto una sottoclasse di `NavigableSet<Trade>`) per ordinare le transazioni effettuate;
+
+- Liste di ordini evasi di recente o non riusciti;
+
+- Una mappa `Map<Integer,Order>` che permette di ritrovare un *resting order* a partire dal suo ID;
+
+- Le strutture `LimitOrderBook` e `StopOrderBook`.
+
+Queste ultime contengono ciascuna due `TreeMap<Integer,LimitLevel>` che, per ogni livello di prezzo, permettono di accedere alla **coda di priorità** degli ordini a quel prezzo. Queste strutture, lavorando insieme, permettono di implementare l'algoritmo di *time-price priority* in maniera efficiente.
+
+Le altre strutture sono piuttosto semplici:
+
+- Uno `UserBook` è una semplice mappa da username a oggetti `User`, che contengono password cifrata, data di iscrizione e l'indirizzo IP necessario a inviare notifiche.
+
+- I messaggi scambiati sono rappresentati da oggetti di tipo `Request` o `Reply`. Ciascuna sottoclasse di questi tipi implementa un diverso tipo di messaggio.
+
+Tutte le strutture e i relativi metodi sono documentate con commenti JavaDoc.
+
+Infine, per quanto riguarda la sincronizzazione, ho cercato di usare il più possibile collezioni concorrenti e, dove non fosse possibile usare operazioni atomiche, ho usato blocchi `synchronized`. 
