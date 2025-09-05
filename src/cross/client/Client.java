@@ -117,12 +117,12 @@ public class Client {
     }
 
     private void logout() {
-        if (!this.commandHandler.isLoggedIn()) {
+        if (!commandHandler.isLoggedIn()) {
             System.err.printf("Error: you are not logged in\n");
             return;
         }
         try {
-            this.commandHandler.logout();
+            commandHandler.logout();
         } catch (Exception e) {
             System.err.printf("Error: %s\n", e.getMessage());
         }
