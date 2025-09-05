@@ -14,7 +14,7 @@ import cross.exceptions.UserNotFoundException;
  */
 public class UserBook {
     private transient PasswordHasher hasher;
-    // Mappa da username a password criptate
+    // Mappa da username a utenti
     private Map<String, User> users;
 
     /**
