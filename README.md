@@ -64,7 +64,7 @@ Il formato dei messaggi inviati dal server, in risposta a queste richieste, è i
 
 ### 2.4 - Notifiche asincrone nel client
 
-Il client ha una coda di notifiche (`List<String>`) e due helper thread di tipo `NotificationListener`. Questi thread restano in ascolto e, se ricevono un pacchetto UDP, lo decodificano e lo mettono nella coda.
+Il client ha una coda di notifiche (`List<String>`) e due thread demoni di tipo `NotificationListener`. Questi thread restano in ascolto e, se ricevono un pacchetto UDP, lo decodificano e lo mettono nella coda.
 
 I messaggi nella coda verranno mostrati la prossima volta che l'utente preme "invio".
 
@@ -101,9 +101,7 @@ Il client attiva i seguenti thread:
 
 - Il main thread attende i comandi dell'utente, li interpreta, invia le richieste, riceve le risposte e mostra le notifiche arrivate.
 
-- `UnicastNotificationListener`: per ricevere le notifiche degli scambi effettuati. Thread demone.
-
-- `MulticastNotificationListener`: per ricevere gli aggiornamenti di prezzo. Non è un thread demone perché deve poter abbandonare il gruppo multicast prima che il programma termini.
+- Due thread demoni:  `UnicastNotificationListener` per ricevere le notifiche degli scambi effettuati e `MulticastNotificationListener` per ricevere gli aggiornamenti di prezzo.
 
 I thread attivati dal server sono invece i seguenti:
 
@@ -116,8 +114,6 @@ I thread attivati dal server sono invece i seguenti:
 - `PriceAlertWorker`: appena creato, si pone in attesa sul monitor della struttura `PriceAlertSet` del server. Ogni volta che viene piazzato un ordine, questo thread viene risvegliato ed invia aggiornamenti al gruppo multicast, se necessario.
 
 - Un `FixedThreadPool` di 10 thread (valore default) che esegue i `ConnectionWorker`.
-
-
 
 ## 4 - Strutture dati e sincronizzazione
 
