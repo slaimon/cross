@@ -8,8 +8,8 @@ import java.util.Scanner;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 import cross.comm.notifications.PriceAlert;
+import cross.comm.notifications.PriceAlertSet;
 import cross.history.TradeDay;
-import cross.server.orderbook.PriceAlertSet;
 import cross.transactions.OrderSide;
 import cross.transactions.OrderType;
 

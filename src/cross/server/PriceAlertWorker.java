@@ -9,8 +9,8 @@ import java.net.UnknownHostException;
 import com.google.gson.Gson;
 
 import cross.comm.notifications.PriceAlert;
+import cross.comm.notifications.PriceAlertSet;
 import cross.server.orderbook.OrderBook;
-import cross.server.orderbook.PriceAlertSet;
 import cross.transactions.OrderSide;
 
 public class PriceAlertWorker implements Runnable {

@@ -12,7 +12,7 @@ import com.google.gson.JsonSyntaxException;
 
 import cross.comm.notifications.Notification;
 import cross.comm.notifications.PriceAlert;
-import cross.server.orderbook.PriceAlertSet;
+import cross.comm.notifications.PriceAlertSet;
 
 public class MulticastNotificationListener extends NotificationListener {
     private static int BUFFER_SIZE = 256;

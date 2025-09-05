@@ -1,7 +1,6 @@
-package cross.server.orderbook;
+package cross.comm.notifications;
 
 import java.util.HashSet;
-import cross.comm.notifications.PriceAlert;
 
 /**
  * Un insieme di PriceAlert che supporta operazioni di rimozione e lookup

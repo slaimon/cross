@@ -12,8 +12,8 @@ import cross.exceptions.AuthenticationException;
 import cross.exceptions.CannotCancelOrderException;
 import cross.exceptions.EmptyOrderBookException;
 import cross.history.TradeDay;
-import cross.server.orderbook.PriceAlertSet;
 import cross.comm.Message;
+import cross.comm.notifications.PriceAlertSet;
 import cross.comm.replies.*;
 import cross.comm.requests.*;
 

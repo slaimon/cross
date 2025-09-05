@@ -1,8 +1,8 @@
 package cross.server;
 
+import cross.comm.notifications.PriceAlertSet;
 import cross.history.TradeHistory;
 import cross.server.orderbook.OrderBook;
-import cross.server.orderbook.PriceAlertSet;
 
 /**
  * La classe ServerState rappresenta tutto il database del server:
