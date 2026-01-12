@@ -3,4 +3,3 @@ bin/
 server-database.json
 server-config.json
 server-config.json
-*.pdf
