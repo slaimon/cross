@@ -1,4 +1,12 @@
-# CROSS - Simone Bertolucci (Mat. 537883)
+# Java Order Book (client + server)
+
+## 0 - About
+
+Ho realizzato questo progetto per l'esame di Laboratorio di Reti nel 2025. La specifica si trova nel file `progetto.pdf`. In breve, si compone in due programmi Java:
+
+- Un server che implementa un exchange di bitcoin;
+
+- Un client che permette di piazzare ordini sul server e ricevere notifiche.
 
 ## 1 - Istruzioni
 
@@ -137,4 +145,4 @@ Le altre strutture sono piuttosto semplici:
 
 Tutte le strutture e i relativi metodi sono documentate con commenti JavaDoc.
 
-Infine, per quanto riguarda la sincronizzazione, ho cercato di usare il più possibile collezioni concorrenti e, dove non fosse possibile usare operazioni atomiche, ho usato blocchi `synchronized`. 
+Infine, per quanto riguarda la sincronizzazione, ho cercato di usare il più possibile collezioni concorrenti e, dove non fosse possibile usare operazioni atomiche, ho usato blocchi `synchronized`.
